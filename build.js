@@ -63,11 +63,12 @@ for (const id of readdirSync("extensions").sort()) {
     problem("needs one main.ts or main.js");
     continue;
   }
-  try {
-    const examples = JSON.parse(read(`${dir}/example.json`));
-    if (!examples.length || examples.some(({ query }) => typeof query !== "string")) throw 0;
-  } catch {
-    problem('needs example.json, such as [{ "query": "amman" }]: searches that show what it does');
+  if (!Array.isArray(about.examples) || !about.examples.length || about.examples.some((query) => typeof query !== "string")) {
+    problem('needs examples in extension.toml, such as ["amman", "tokyo"]: searches that show what it does');
+  } else if (!process.argv.includes("--making")) {
+    const shown = existsSync(`${dir}/example.json`) ? JSON.parse(read(`${dir}/example.json`)) : [];
+    const same = shown.length === about.examples.length && shown.every(({ query, rows }, i) => query === about.examples[i] && rows?.length);
+    if (!same) problem(`its examples have no answers yet: npm start ${id}`);
   }
   const { outputFiles } = await build({
     entryPoints: source,
@@ -80,15 +81,26 @@ for (const id of readdirSync("extensions").sort()) {
   const files = { "main.js": outputFiles[0].text, "extension.toml": manifest };
   mkdirSync(`dist/${id}`, { recursive: true });
   for (const [name, text] of Object.entries(files)) writeFileSync(`dist/${id}/${name}`, text);
-  extensions.push({ id, version: about.version, files });
+  extensions.push({ id, about, version: about.version, files });
 }
 
-if (process.argv.includes("--store") && !problems.length) store();
+if (process.argv.includes("--store") && !problems.length) {
+  store();
+  table();
+}
 if (problems.length) {
   for (const problem of problems) console.error(problem);
   process.exit(1);
 }
 console.log(`${extensions.length} extensions are fine`);
+
+/** The list in the README. */
+function table() {
+  const row = ({ id, about }) => `| [${about.name}](extensions/${id}) | \`${about.keyword}\` | ${about.description} | ${about.author} |`;
+  const rows = extensions.map(row).sort((a, b) => a.localeCompare(b));
+  const text = ["| Extension | Type | What it does | By |", "| --- | --- | --- | --- |", ...rows].join("\n");
+  writeFileSync("README.md", read("README.md").replace(/^\| Extension \|[^]*?(?=\n\n)/m, () => text));
+}
 
 function store() {
   const old = existsSync("store.json") ? JSON.parse(read("store.json")) : { number: 0, extensions: [] };

@@ -1,5 +1,6 @@
 // Makes the store's website in public/: a page with all extensions, and one for each. No
 // server and nothing from elsewhere, only files. With --serve it shows it on this computer.
+// With --only-serve it makes nothing and shows what is there.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { parse } from "smol-toml";
@@ -33,11 +34,14 @@ const maker = ({ author }) =>
     ? '<span class="official" title="Made by the people who make Lamhix"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="m4.6 8.3 2.3 2.3 4.5-4.9" fill="none" stroke="#12140d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Official</span>'
     : `<span class="by">by <bdi>${esc(author)}</bdi></span>`;
 
+/** Its emoji, or that of a row. */
+const ico = ({ icon }, emoji) => `<span class="ico" aria-hidden="true">${esc(emoji ?? icon)}</span>`;
+
 /** Lamhix's window with what the extension answers to an example. */
-function app({ icon, keyword }, { query, rows = [] }, attributes = "") {
+function app(extension, { query, rows = [] }, attributes = "") {
   const row = (row) =>
-    `<div class="row"><span class="ico">${esc(row.icon ?? icon)}</span><span class="t"><b dir="auto">${esc(row.title)}</b>${row.subtitle ? `<small dir="auto">${esc(row.subtitle)}</small>` : ""}</span></div>`;
-  return `<div class="app"${attributes}><div class="bar">${LENS}<span dir="auto">${esc(`${keyword} ${query}`)}</span></div><div class="rows">${rows.map(row).join("")}</div></div>`;
+    `<div class="row">${ico(extension, row.icon)}<span class="t"><b dir="auto">${esc(row.title)}</b>${row.subtitle ? `<small dir="auto">${esc(row.subtitle)}</small>` : ""}</span></div>`;
+  return `<div class="app"${attributes}><div class="bar">${LENS}<span dir="auto">${esc(`${extension.keyword} ${query}`)}</span></div><div class="rows">${rows.map(row).join("")}</div></div>`;
 }
 
 function page({ title, description, body }) {
@@ -70,11 +74,11 @@ ${body}
 }
 
 function card(extension) {
-  const { id, name, description, icon, keyword, also, author, examples } = extension;
+  const { id, name, description, keyword, also, author, examples } = extension;
   const words = [id, name, description, keyword, author, ...also].join(" ");
   return `<article class="card" data-words="${esc(words)}">
   <a class="shot ${colour(extension)}" href="${id}.html" tabindex="-1" aria-hidden="true">${app(extension, examples[0])}</a>
-  <div class="about"><span class="ico" aria-hidden="true">${esc(icon)}</span><div><h2><a href="${id}.html">${esc(name)}</a>${maker(extension)}</h2><p>${esc(description)}</p></div><a class="btn" href="${id}.html" aria-label="Get ${esc(name)}">Get</a></div>
+  <div class="about">${ico(extension)}<div><h2><a href="${id}.html">${esc(name)}</a>${maker(extension)}</h2><p>${esc(description)}</p></div><a class="btn" href="${id}.html" aria-label="Get ${esc(name)}">Get</a></div>
 </article>`;
 }
 
@@ -95,7 +99,7 @@ ${extensions.map(card).join("\n")}
 });
 
 function details(extension) {
-  const { id, name, description, icon, keyword, also, sites, author, version, examples } = extension;
+  const { id, name, description, keyword, also, sites, author, version, examples } = extension;
   const chips = examples.map(
     ({ query }, i) =>
       `<button type="button" class="chip" dir="auto" data-example="${i}" aria-pressed="${i === 0}">${esc(`${keyword} ${query}`.trim())}</button>`,
@@ -113,7 +117,7 @@ function details(extension) {
     description: `${description}. An extension for the Lamhix launcher.`,
     body: `<div class="one"><div class="in">
   <a class="back" href="index.html">← All extensions</a>
-  <div class="title"><span class="ico" aria-hidden="true">${esc(icon)}</span><div><h1>${esc(name)}${maker(extension)}</h1><p>${esc(description)}</p></div><a class="btn" id="install" href="lamhix://store/${id}">Install</a></div>
+  <div class="title">${ico(extension)}<div><h1>${esc(name)}${maker(extension)}</h1><p>${esc(description)}</p></div><a class="btn" id="install" href="lamhix://store/${id}">Install</a></div>
   <p class="said" role="status"><span>Opens Lamhix, where Enter installs it.</span> <a href="${DOWNLOAD}">Get Lamhix</a></p>
   <div class="stage ${colour(extension)}">${examples.map((example, i) => app(extension, example, ` data-example="${i}"${i ? " hidden" : ""}`)).join("")}</div>
   ${chips.length > 1 ? `<div class="chips" role="group" aria-label="Examples">${chips.join("")}</div>` : ""}
@@ -127,17 +131,16 @@ const add = page({
   description: "How to write an extension for Lamhix, try it, and send it to the store.",
   body: `<div class="one"><div class="in">
   <a class="back" href="index.html">← All extensions</a>
-  <div class="title"><div><h1>Add your extension</h1><p>One file of TypeScript or JavaScript. All you need is a GitHub account.</p></div></div>
+  <div class="title"><div><h1>Add your extension</h1><p>One command and one file of TypeScript or JavaScript.</p></div></div>
   <ol class="steps">
-    <li><h2>Get the repository</h2><p>Fork <a href="${SOURCE}">lamhix/extensions</a> on GitHub and clone your fork. You need <a href="https://nodejs.org">Node.js</a> 22 or newer.</p><pre>npm install</pre></li>
-    <li><h2>Start one</h2><p>This makes a small extension that already works, in a folder of its own.</p><pre>npm run new -- my-extension</pre></li>
-    <li><h2>Make it yours</h2><p><code>main.ts</code> takes what is typed and returns rows. <code>extension.toml</code> has its name, your name, and the sites it asks. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><pre>export const search = (typed) => [
+    <li><h2>Start one</h2><p>Fork <a href="${SOURCE}">lamhix/extensions</a> on GitHub, clone your fork and run this in it. You need <a href="https://nodejs.org">Node.js</a> 22 or newer. It makes a small extension that works, puts it in your Lamhix and shows its page on your computer.</p><pre>npm install
+npm start my-extension</pre></li>
+    <li><h2>Make it yours</h2><p><code>main.ts</code> takes what is typed and returns rows. <code>extension.toml</code> has its name, yours, and the sites it asks. Save, and Lamhix and the page have it. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><pre>export const search = (typed) => [
   { title: typed.toUpperCase() },
 ];</pre></li>
-    <li><h2>Try it</h2><p>This checks it and puts it in your own Lamhix. Type its keyword and a space.</p><pre>npm run try -- my-extension</pre></li>
-    <li><h2>Show it</h2><p>Put a few searches in <code>example.json</code>. The pictures on its page are drawn from what it answers.</p><pre>npm run examples -- my-extension
-npm run site -- --serve</pre></li>
-    <li><h2>Send it</h2><p>Open a pull request with your folder.</p></li>
+    <li><h2>Send it</h2><p>Open a pull request with your folder.</p><pre>git add extensions/my-extension
+git commit -m "Add My Extension"
+git push</pre></li>
   </ol>
   <h2 class="then">What happens then</h2>
   <ul class="after">
@@ -151,15 +154,23 @@ npm run site -- --serve</pre></li>
 </div></div>`,
 });
 
-rmSync("public", { recursive: true, force: true });
-mkdirSync("public");
-cpSync("site", "public", { recursive: true });
-writeFileSync("public/index.html", index);
-writeFileSync("public/add.html", add);
-for (const extension of extensions) writeFileSync(`public/${extension.id}.html`, details(extension));
-console.log(`made public/ with ${extensions.length} extensions`);
+if (!process.argv.includes("--only-serve")) write();
 
-if (process.argv.includes("--serve")) {
+function write() {
+  mkdirSync("public", { recursive: true });
+  cpSync("site", "public", { recursive: true });
+  writeFileSync("public/index.html", index);
+  writeFileSync("public/add.html", add);
+  for (const extension of extensions) {
+    writeFileSync(`public/${extension.id}.html`, details(extension));
+    }
+  // What is no longer made, such as the page of one that is gone.
+  const made = [...readdirSync("site"), "index.html", "add.html", ...extensions.map(({ id }) => `${id}.html`)];
+  for (const name of readdirSync("public")) if (!made.includes(name)) rmSync(`public/${name}`, { recursive: true });
+  console.log(`made public/ with ${extensions.length} extensions`);
+}
+
+if (process.argv.some((arg) => arg.endsWith("serve"))) {
   const types = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml" };
   const server = createServer((request, response) => {
     const path = new URL(request.url, "http://localhost").pathname.slice(1) || "index.html";
@@ -168,6 +179,10 @@ if (process.argv.includes("--serve")) {
     if (!name) return response.writeHead(404).end("Not here");
     response.writeHead(200, { "Content-Type": `${types[name.split(".").pop()]}; charset=utf-8` });
     response.end(readFileSync(`public/${name}`));
+  });
+  server.on("error", (err) => {
+    // Another one shows the same files already.
+    if (err.code !== "EADDRINUSE") throw err;
   });
   server.listen(4600, "127.0.0.1", () => console.log("http://localhost:4600"));
 }
