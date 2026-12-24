@@ -1,5 +1,6 @@
 // Makes the store's website in public/: a page with all extensions, and one for each. No
-// server and nothing from elsewhere, only files. With --serve it shows it on this computer.
+// server and nothing from elsewhere, only files: also the pictures of who made them, which
+// are taken from GitHub here, so that a visitor's browser asks nobody but this site. With --serve it shows it on this computer.
 // With --only-serve it makes nothing and shows what is there.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -23,6 +24,9 @@ const extensions = readdirSync("extensions")
     examples: JSON.parse(read(`extensions/${id}/example.json`)),
   }))
   .sort((a, b) => a.name.localeCompare(b.name));
+/** Everyone who wrote one, by their names on GitHub. */
+const people = [...new Set(extensions.flatMap((extension) => extension.contributors ?? []))];
+const face = (name) => `${name.toLowerCase()}.png`;
 /** The colour behind its picture, the same on both pages. */
 const colour = (extension) => `c${extensions.indexOf(extension) % 4}`;
 
@@ -40,6 +44,23 @@ const ico = ({ id, picture, icon }, emoji) =>
   emoji || !picture
     ? `<span class="ico" aria-hidden="true">${esc(emoji ?? icon)}</span>`
     : `<img class="ico" src="${id}.svg" alt="">`;
+
+const CODE =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>';
+
+/** Who wrote it, and the way to its code. */
+function credits({ id, name, contributors = [] }) {
+  const wrote = contributors.map(
+    (person) =>
+      `<a class="person" href="https://github.com/${person}"><img src="${face(person)}" alt="" width="28" height="28">${esc(person)}</a>`,
+  );
+  const links = [
+    `<a href="${SOURCE}/tree/main/extensions/${id}">${CODE}Source code</a>`,
+    `<a href="${SOURCE}/commits/main/extensions/${id}">What changed</a>`,
+    `<a href="${SOURCE}/issues/new?title=${encodeURIComponent(`${name}: `)}">Report a problem</a>`,
+  ];
+  return `<div class="credits"><div class="people">${wrote.join("")}</div><nav aria-label="Code">${links.join("")}</nav></div>`;
+}
 
 /** Lamhix's window with what the extension answers to an example. */
 function app(extension, { query, rows = [] }, attributes = "") {
@@ -114,7 +135,7 @@ function details(extension) {
     ["Goes online to", sites.map(esc).join("<br>") || "Nowhere. It works without a connection"],
     ["Your files", "It can’t read them, nor start programs"],
     ["Made by", author === "Lamhix" ? "Lamhix itself" : `<bdi>${esc(author)}</bdi>. Lamhix has read its code`],
-    ["Version", `${esc(version)}, <a href="${SOURCE}/tree/main/extensions/${id}">read its code</a>`],
+    ["Version", esc(version)],
   ].filter(([, value]) => value);
   return page({
     title: `${name} for Lamhix`,
@@ -122,6 +143,7 @@ function details(extension) {
     body: `<div class="one"><div class="in">
   <a class="back" href="index.html">← All extensions</a>
   <div class="title">${ico(extension)}<div><h1>${esc(name)}${maker(extension)}</h1><p>${esc(description)}</p></div><a class="btn" id="install" href="lamhix://store/${id}">Install</a></div>
+  ${credits(extension)}
   <p class="said" role="status"><span>Opens Lamhix, where Enter installs it.</span> <a href="${DOWNLOAD}">Get Lamhix</a></p>
   <div class="stage ${colour(extension)}">${examples.map((example, i) => app(extension, example, ` data-example="${i}"${i ? " hidden" : ""}`)).join("")}</div>
   ${chips.length > 1 ? `<div class="chips" role="group" aria-label="Examples">${chips.join("")}</div>` : ""}
@@ -139,7 +161,7 @@ const add = page({
   <ol class="steps">
     <li><h2>Start one</h2><p>Fork <a href="${SOURCE}">lamhix/extensions</a> on GitHub, clone your fork and run this in it. You need <a href="https://nodejs.org">Node.js</a> 22 or newer. It makes a small extension that works, puts it in your Lamhix and shows its page on your computer.</p><pre>npm install
 npm start my-extension</pre></li>
-    <li><h2>Make it yours</h2><p><code>main.ts</code> takes what is typed and returns rows. <code>extension.toml</code> has its name, yours, and the sites it asks. An <code>icon.svg</code> is its icon. Save, and Lamhix and the page have it. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><pre>export const search = (typed) => [
+    <li><h2>Make it yours</h2><p><code>main.ts</code> takes what is typed and returns rows. <code>extension.toml</code> has its name, yours, your GitHub name for your picture, and the sites it asks. An <code>icon.svg</code> is its icon. Save, and Lamhix and the page have it. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><pre>export const search = (typed) => [
   { title: typed.toUpperCase() },
 ];</pre></li>
     <li><h2>Send it</h2><p>Open a pull request with your folder.</p><pre>git add extensions/my-extension
@@ -150,7 +172,7 @@ git push</pre></li>
   <ul class="after">
     <li><b>It is checked</b>A check runs by itself and says what is missing.</li>
     <li><b>Somebody reads it</b>All of the code. If something should change, you hear it in the pull request.</li>
-    <li><b>It is in the store</b>Under your name, here and in Lamhix. People see which sites it goes to before they install it.</li>
+    <li><b>It is in the store</b>Under your name, with your picture and a way to its code. People see which sites it goes to before they install it.</li>
     <li><b>You make it better</b>Send a change with the version one higher. Once it is read, everyone who has it gets it by itself.</li>
   </ul>
   <h2 class="then">What it should be like</h2>
@@ -158,10 +180,11 @@ git push</pre></li>
 </div></div>`,
 });
 
-if (!process.argv.includes("--only-serve")) write();
+if (!process.argv.includes("--only-serve")) await write();
 
-function write() {
+async function write() {
   mkdirSync("public", { recursive: true });
+  await Promise.all(people.map(picture));
   cpSync("site", "public", { recursive: true });
   writeFileSync("public/index.html", index);
   writeFileSync("public/add.html", add);
@@ -170,13 +193,26 @@ function write() {
     if (extension.picture) cpSync(`extensions/${extension.id}/icon.svg`, `public/${extension.id}.svg`);
   }
   // What is no longer made, such as the page of one that is gone.
-  const made = [...readdirSync("site"), "index.html", "add.html", ...extensions.flatMap(({ id, picture }) => [`${id}.html`, picture && `${id}.svg`])];
+  const made = [...readdirSync("site"), "index.html", "add.html", ...people.map(face), ...extensions.flatMap(({ id, picture }) => [`${id}.html`, picture && `${id}.svg`])];
   for (const name of readdirSync("public")) if (!made.includes(name)) rmSync(`public/${name}`, { recursive: true });
   console.log(`made public/ with ${extensions.length} extensions`);
 }
 
+/** Somebody's picture, asked for once. Without a connection it is a plain circle until the next time. */
+async function picture(name) {
+  const file = `public/${face(name)}`;
+  if (existsSync(file)) return;
+  try {
+    const answer = await fetch(`https://github.com/${name}.png?size=112`, { signal: AbortSignal.timeout(10_000) });
+    if (!answer.ok) throw new Error(`GitHub answered ${answer.status}`);
+    writeFileSync(file, Buffer.from(await answer.arrayBuffer()));
+  } catch (err) {
+    console.error(`no picture of ${name}: ${err.message}`);
+  }
+}
+
 if (process.argv.some((arg) => arg.endsWith("serve"))) {
-  const types = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml" };
+  const types = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", png: "image/png" };
   const server = createServer((request, response) => {
     const path = new URL(request.url, "http://localhost").pathname.slice(1) || "index.html";
     // Only the names that are there, so nothing outside can be asked for.

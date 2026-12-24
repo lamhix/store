@@ -65,6 +65,9 @@ function node(...args) {
 function make() {
   const name = id.split("-").map((word) => word[0]?.toUpperCase() + word.slice(1)).join(" ");
   const git = spawnSync("git", ["config", "user.name"], { encoding: "utf8" }).stdout?.trim();
+  // The fork this is a clone of is theirs.
+  const origin = spawnSync("git", ["remote", "get-url", "origin"], { encoding: "utf8" }).stdout ?? "";
+  const [, account = "lamhix"] = /github\.com[:/]([\w-]+)\//.exec(origin) ?? [];
   mkdirSync(dir);
   writeFileSync(
     `${dir}/extension.toml`,
@@ -75,6 +78,8 @@ keyword = "${id}"
 # Or draw one: an icon.svg beside this file goes before the emoji.
 icon = "✨"
 author = ${JSON.stringify(git || "Your name")}
+# Who wrote it, by their names on GitHub. The website shows their pictures.
+contributors = [${account === "lamhix" ? "" : JSON.stringify(account)}]
 # One more with every change, once it is in the store.
 version = 1
 main = "main.js"

@@ -91,6 +91,11 @@ img.ico, .about img.ico, .title img.ico { background: none; border-radius: 0; }
 .title .ico { width: 88px; height: 88px; border-radius: 22px; background: #2a2e1f; font-size: 46px; }
 .title div { flex: 1 1 320px; } .title p { margin-top: 8px; font-size: 19px; color: var(--soft); }
 .title .btn { min-height: 56px; padding: 0 34px; font-size: 18px; }
+.credits { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; margin-top: 26px; padding: 12px 0; border-block: 1px solid rgba(238, 240, 228, .14); }
+.credits .people, .credits nav { display: flex; flex-wrap: wrap; gap: 6px 22px; } .credits .people { flex: 1; }
+.credits a { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; text-decoration: none; } .credits a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.credits nav a { color: var(--soft); } .credits nav a:hover { color: var(--on-night); } .credits svg { width: 19px; }
+.person { font-weight: 600; } .person img { flex: none; border-radius: 50%; background: #2a2e1f; }
 .said { margin-top: 18px; color: var(--soft); font-size: 16px; }
 .said.now { padding: 14px 18px; border-radius: 12px; background: var(--moss); color: var(--on-night); }
 .stage { margin-top: 34px; padding: clamp(18px, 5vw, 64px) clamp(14px, 5vw, 64px) 0; border-radius: 24px; overflow: hidden; }

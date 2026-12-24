@@ -53,6 +53,11 @@ for (const id of readdirSync("extensions").sort()) {
   else if (!OFFICIAL.includes(id) && (/lamhix|official/.test(plain) || /\p{Script=Latin}.*[\p{Script=Cyrillic}\p{Script=Greek}]|[\p{Script=Cyrillic}\p{Script=Greek}].*\p{Script=Latin}/u.test(plain))) {
     problem("author must not be mistaken for Lamhix");
   }
+  const people = about.contributors;
+  const nobody = !people?.length && !process.argv.includes("--making");
+  if (!Array.isArray(people) || nobody || people.some((name) => typeof name !== "string" || !/^[a-z\d](?:-?[a-z\d]){0,38}$/i.test(name))) {
+    problem('needs contributors in extension.toml: the GitHub names of who wrote it, such as ["your-name"]');
+  }
   if (about.author === "Your name") problem("author is still Your name");
   if (about.author?.length > 30) problem("author must be shorter than 31 letters");
   if (!Number.isInteger(about.version) || about.version < 1) problem("needs version, a number from 1 up");
