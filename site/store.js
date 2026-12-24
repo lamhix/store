@@ -66,19 +66,32 @@ if (said) {
 const copy = document.querySelector("#copy");
 if (copy) {
   const wish = document.querySelector("#wish");
+  const copied = document.querySelector("#copied");
+  const before = copied.textContent;
+  // add.html#ai is a way straight to it.
+  if (location.hash === "#ai") document.querySelector("#by-ai").checked = true;
+  for (const idea of document.querySelectorAll("#ideas button")) {
+    idea.addEventListener("click", () => {
+      wish.value = idea.innerText.split("\n").pop();
+      wish.focus();
+    });
+  }
+  wish.addEventListener("input", () => (copied.textContent = before));
   copy.addEventListener("click", async () => {
     const what = wish.value.trim();
-    if (!what) return wish.focus();
+    if (!what) {
+      copied.textContent = "Say what it should do first";
+      return wish.focus();
+    }
     const text = `Make me an extension for Lamhix. First read ${new URL("skill.md", location.href)} and follow it.\n\nWhat it should do: ${what}`;
     try {
       await navigator.clipboard.writeText(text);
-      copy.textContent = "Copied";
+      copied.textContent = "Copied. Now paste it to your assistant";
     } catch {
       // Not allowed here: they can copy it by hand.
       wish.value = text;
       wish.select();
-      copy.textContent = "Copy the text above";
+      copied.textContent = "Copy the text above, and paste it to your assistant";
     }
-    setTimeout(() => (copy.textContent = "Copy for your AI"), 4000);
   });
 }

@@ -158,17 +158,21 @@ const add = page({
   description: "How to write an extension for Lamhix, try it, and send it to the store.",
   body: `<div class="one"><div class="in">
   <a class="back" href="index.html">← All extensions</a>
-  <div class="title"><div><h1>Add your extension</h1><p>Write it yourself in four steps, or say what it should do and let your AI write it.</p></div></div>
-  <div class="ways">
-  <aside class="ai">
-    <h2>Let your AI make it</h2>
-    <p>For any assistant that can run commands on your computer. It writes the extension, puts it in your Lamhix to try, and sends it once you say yes.</p>
-    <label for="wish">What should it do?</label>
-    <textarea id="wish" rows="3" dir="auto" placeholder="Show the price of gold today, in dinars"></textarea>
-    <button type="button" class="btn" id="copy">Copy for your AI</button>
-    <p class="copied" role="status">Paste it to your assistant. It reads <a href="skill.md">these instructions</a>.</p>
-    <p class="needs">You need Git, <a href="https://nodejs.org">Node.js</a>, the <a href="https://cli.github.com">GitHub CLI</a> and an account on GitHub. It makes the fork and the pull request for you.</p>
-  </aside>
+  <div class="title"><div><h1>Add your extension</h1><p>A few lines of code become a search in everyone’s Lamhix.</p></div></div>
+  <fieldset class="ways"><legend>How do you want to make it?</legend>
+    <label><input type="radio" name="way" id="by-self" checked><b>Write it yourself</b><span>Four steps, in TypeScript or JavaScript</span></label>
+    <label><input type="radio" name="way" id="by-ai"><b>Let your AI make it</b><span>Say what it should do, and try what comes out</span></label>
+  </fieldset>
+  <section class="way self" aria-label="Write it yourself">
+  <div class="sample">
+    <figure><figcaption>These lines…</figcaption><pre>export const search = (typed) =&gt; [
+  { title: typed.toUpperCase(),
+    subtitle: "In capitals" },
+  { title: typed.length + " letters",
+    subtitle: "How long it is" },
+];</pre></figure>
+    <figure><figcaption>…are this in Lamhix</figcaption><div class="app"><div class="bar"><span>shout good morning</span></div><div class="rows"><div class="row"><span class="ico">📣</span><span class="t"><b>GOOD MORNING</b><small>In capitals</small></span></div><div class="row"><span class="ico">📣</span><span class="t"><b>12 letters</b><small>How long it is</small></span></div></div></div></figure>
+  </div>
   <ol class="steps">
     <li><h2>Get a copy</h2><p>Open <a href="${SOURCE}">lamhix/extensions</a> on GitHub and press <b>Fork</b>: that makes a copy under your name. Then bring it to your computer. You need <a href="https://git-scm.com">Git</a> and <a href="https://nodejs.org">Node.js</a> 22 or newer.</p><pre>git clone https://github.com/<i>your-name</i>/extensions
 cd extensions
@@ -179,7 +183,26 @@ npm install</pre></li>
 git commit -m "Add My Extension"
 git push</pre></li>
   </ol>
+  </section>
+  <section class="way ai" aria-label="Let your AI make it">
+  <div class="stage c1">
+    <div class="app">
+      <label class="ask"><span>What should it do?</span><textarea id="wish" rows="1" dir="auto" placeholder="Say it in your own words, in any language"></textarea></label>
+      <div class="rows" id="ideas">
+        <button type="button" class="row"><span class="ico">🪙</span><span class="t"><b>Show the price of gold today, in any currency</b></span></button>
+        <button type="button" class="row"><span class="ico">🎨</span><span class="t"><b>Give the code of a color when I type its name</b></span></button>
+        <button type="button" class="row"><span class="ico">🎉</span><span class="t"><b>List the next public holidays of a country</b></span></button>
+      </div>
+      <div class="foot"><span role="status" id="copied">Copies your words, with a link to the instructions</span><button type="button" class="btn" id="copy">Copy for your AI</button></div>
+    </div>
   </div>
+  <ol class="after three">
+    <li><b>Paste it</b>To any assistant that can run commands on your computer. It reads <a href="skill.md">these instructions</a>.</li>
+    <li><b>Try it</b>It writes the extension and puts it in your Lamhix. Say what should be different until you like it.</li>
+    <li><b>Say yes</b>Only then does it send your extension in, from your account on GitHub.</li>
+  </ol>
+  <p class="needs">Your computer needs <a href="https://git-scm.com">Git</a>, <a href="https://nodejs.org">Node.js</a> and the <a href="https://cli.github.com">GitHub CLI</a>. If one is missing, your assistant says how to get it.</p>
+  </section>
   <h2 class="then">What happens then</h2>
   <ul class="after">
     <li><b>It is checked</b>A check runs by itself and says what is missing.</li>
