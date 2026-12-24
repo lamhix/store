@@ -97,23 +97,12 @@ for (const id of readdirSync("extensions").sort()) {
   extensions.push({ id, about, version: about.version, files });
 }
 
-if (process.argv.includes("--store") && !problems.length) {
-  store();
-  table();
-}
+if (process.argv.includes("--store") && !problems.length) store();
 if (problems.length) {
   for (const problem of problems) console.error(problem);
   process.exit(1);
 }
 console.log(`${extensions.length} extensions are fine`);
-
-/** The list in the README. */
-function table() {
-  const row = ({ id, about }) => `| [${about.name}](extensions/${id}) | \`${about.keyword}\` | ${about.description} | ${about.author} |`;
-  const rows = extensions.map(row).sort((a, b) => a.localeCompare(b));
-  const text = ["| Extension | Type | What it does | By |", "| --- | --- | --- | --- |", ...rows].join("\n");
-  writeFileSync("README.md", read("README.md").replace(/^\| Extension \|[^]*?(?=\n\n)/m, () => text));
-}
 
 function store() {
   const old = existsSync("store.json") ? JSON.parse(read("store.json")) : { number: 0, extensions: [] };
