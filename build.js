@@ -9,11 +9,14 @@ import { parse } from "smol-toml";
 import { wrongWith } from "./icon.js";
 
 /** Made by the people who make Lamhix. Only these may say so. */
-const OFFICIAL = ["crates", "notes", "weather", "wikipedia"];
+const OFFICIAL = ["crates", "dictionary", "github", "mdn", "notes", "npm", "quran", "tldr", "weather", "wikipedia"];
 
 const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const problems = [];
 const extensions = [];
+/** Lamhix takes قران for قرآن and مكتبه for مكتبة, so one of them is enough. */
+const sameWord = (word) =>
+  String(word).trim().toLowerCase().replace(/[\u0640\u064B-\u0652]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
 /** Which extension has a keyword already. */
 const words = new Map();
 
@@ -58,7 +61,7 @@ for (const id of readdirSync("extensions").sort()) {
   for (const site of about.sites ?? []) {
     if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(site)) problem(`${site} in sites is not the name of a site`);
   }
-  for (const word of [about.keyword, ...(about.also ?? [])].map((word) => String(word).toLowerCase())) {
+  for (const word of [about.keyword, ...(about.also ?? [])].map(sameWord)) {
     if (words.has(word)) problem(`${words.get(word)} already uses the word "${word}"`);
     words.set(word, id);
   }
