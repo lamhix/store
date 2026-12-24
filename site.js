@@ -158,7 +158,17 @@ const add = page({
   description: "How to write an extension for Lamhix, try it, and send it to the store.",
   body: `<div class="one"><div class="in">
   <a class="back" href="index.html">← All extensions</a>
-  <div class="title"><div><h1>Add your extension</h1><p>Four steps, and one file of TypeScript or JavaScript.</p></div></div>
+  <div class="title"><div><h1>Add your extension</h1><p>Write it yourself in four steps, or say what it should do and let your AI write it.</p></div></div>
+  <div class="ways">
+  <aside class="ai">
+    <h2>Let your AI make it</h2>
+    <p>For any assistant that can run commands on your computer. It writes the extension, puts it in your Lamhix to try, and sends it once you say yes.</p>
+    <label for="wish">What should it do?</label>
+    <textarea id="wish" rows="3" dir="auto" placeholder="Show the price of gold today, in dinars"></textarea>
+    <button type="button" class="btn" id="copy">Copy for your AI</button>
+    <p class="copied" role="status">Paste it to your assistant. It reads <a href="skill.md">these instructions</a>.</p>
+    <p class="needs">You need Git, <a href="https://nodejs.org">Node.js</a>, the <a href="https://cli.github.com">GitHub CLI</a> and an account on GitHub. It makes the fork and the pull request for you.</p>
+  </aside>
   <ol class="steps">
     <li><h2>Get a copy</h2><p>Open <a href="${SOURCE}">lamhix/extensions</a> on GitHub and press <b>Fork</b>: that makes a copy under your name. Then bring it to your computer. You need <a href="https://git-scm.com">Git</a> and <a href="https://nodejs.org">Node.js</a> 22 or newer.</p><pre>git clone https://github.com/<i>your-name</i>/extensions
 cd extensions
@@ -169,6 +179,7 @@ npm install</pre></li>
 git commit -m "Add My Extension"
 git push</pre></li>
   </ol>
+  </div>
   <h2 class="then">What happens then</h2>
   <ul class="after">
     <li><b>It is checked</b>A check runs by itself and says what is missing.</li>
@@ -213,7 +224,7 @@ async function picture(name) {
 }
 
 if (process.argv.some((arg) => arg.endsWith("serve"))) {
-  const types = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", png: "image/png" };
+  const types = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", png: "image/png", md: "text/markdown" };
   const server = createServer((request, response) => {
     const path = new URL(request.url, "http://localhost").pathname.slice(1) || "index.html";
     // Only the names that are there, so nothing outside can be asked for.

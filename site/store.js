@@ -62,3 +62,23 @@ if (said) {
     addEventListener("blur", left, { once: true });
   });
 }
+
+const copy = document.querySelector("#copy");
+if (copy) {
+  const wish = document.querySelector("#wish");
+  copy.addEventListener("click", async () => {
+    const what = wish.value.trim();
+    if (!what) return wish.focus();
+    const text = `Make me an extension for Lamhix. First read ${new URL("skill.md", location.href)} and follow it.\n\nWhat it should do: ${what}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = "Copied";
+    } catch {
+      // Not allowed here: they can copy it by hand.
+      wish.value = text;
+      wish.select();
+      copy.textContent = "Copy the text above";
+    }
+    setTimeout(() => (copy.textContent = "Copy for your AI"), 4000);
+  });
+}
