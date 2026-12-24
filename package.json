@@ -1,13 +1,14 @@
 {
+  "name": "lamhix-store",
+  "version": "1.0.0",
+  "description": "Checks the extensions of Lamhix and makes its store: the list and the website",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "type": "module",
-  "scripts": {
-    "start": "node start.js",
-    "build": "tsc && node build.js",
-    "store": "tsc && node build.js --store",
-    "site": "npm run -s build && node site.js"
+  "bin": {
+    "lamhix-store": "cli.js"
   },
-  "devDependencies": {
+  "dependencies": {
     "esbuild": "^0.25.0",
     "smol-toml": "^1.4.0",
     "typescript": "^5.9.0"

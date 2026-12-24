@@ -8,8 +8,8 @@ import { build } from "esbuild";
 import { parse } from "smol-toml";
 import { wrongWith } from "./icon.js";
 
-/** Made by the people who make Lamhix. Only these may say so. */
-const OFFICIAL = ["crates", "dictionary", "github", "mdn", "notes", "npm", "prayer", "quran", "tldr", "weather", "wikipedia"];
+/** Made by the people who make Lamhix. Only these, named in package.json there, may say so. */
+const { official: OFFICIAL } = JSON.parse(readFileSync("package.json", "utf8"));
 
 const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const problems = [];

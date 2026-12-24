@@ -5,6 +5,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { parse } from "smol-toml";
+import { tool } from "./tools.js";
 
 const LAMHIX = "https://github.com/lamhix/lamhix";
 const SOURCE = "https://github.com/lamhix/extensions";
@@ -185,7 +186,7 @@ if (!process.argv.includes("--only-serve")) await write();
 async function write() {
   mkdirSync("public", { recursive: true });
   await Promise.all(people.map(picture));
-  cpSync("site", "public", { recursive: true });
+  cpSync(tool("site"), "public", { recursive: true });
   writeFileSync("public/index.html", index);
   writeFileSync("public/add.html", add);
   for (const extension of extensions) {
@@ -193,7 +194,7 @@ async function write() {
     if (extension.picture) cpSync(`extensions/${extension.id}/icon.svg`, `public/${extension.id}.svg`);
   }
   // What is no longer made, such as the page of one that is gone.
-  const made = [...readdirSync("site"), "index.html", "add.html", ...people.map(face), ...extensions.flatMap(({ id, picture }) => [`${id}.html`, picture && `${id}.svg`])];
+  const made = [...readdirSync(tool("site")), "index.html", "add.html", ...people.map(face), ...extensions.flatMap(({ id, picture }) => [`${id}.html`, picture && `${id}.svg`])];
   for (const name of readdirSync("public")) if (!made.includes(name)) rmSync(`public/${name}`, { recursive: true });
   console.log(`made public/ with ${extensions.length} extensions`);
 }

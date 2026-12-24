@@ -9,6 +9,5 @@
     "module": "esnext",
     "moduleResolution": "bundler"
   },
-  "files": ["lamhix.d.ts"],
-  "include": ["extensions/*/main.ts"]
+  "files": ["lamhix.d.ts"]
 }

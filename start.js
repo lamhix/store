@@ -6,6 +6,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, watch, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { TSC, tool } from "./tools.js";
 
 const id = process.argv[2] ?? "";
 if (!/^[a-z][a-z0-9-]{1,39}$/.test(id)) {
@@ -35,12 +36,12 @@ async function go() {
   do {
     again = false;
     const fine =
-      (await node("node_modules/typescript/bin/tsc")) &&
-      (await node("build.js", "--making")) &&
+      (await node(TSC)) &&
+      (await node(tool("build.js"), "--making")) &&
       install() &&
-      (await node("examples.js", id)) &&
-      (await node("site.js"));
-    if (fine && !page) page = spawn(process.execPath, ["site.js", "--only-serve"], { stdio: ["ignore", "ignore", "inherit"] });
+      (await node(tool("examples.js"), id)) &&
+      (await node(tool("site.js")));
+    if (fine && !page) page = spawn(process.execPath, [tool("site.js"), "--only-serve"], { stdio: ["ignore", "ignore", "inherit"] });
     console.log(fine ? `Its page: http://localhost:4600/${id}.html\n` : "Not yet.\n");
   } while (again);
   busy = false;
