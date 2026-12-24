@@ -44,10 +44,12 @@ for (const id of process.argv.slice(2)) {
       console.error(`${id}: “${example.query}” gives no rows, so it is no good example`);
       process.exitCode = 1;
     }
-    example.rows = rows.slice(0, 6).map(({ title, subtitle, icon }) => ({
+    example.rows = rows.slice(0, 6).map(({ title, subtitle, icon, action }) => ({
       title: cut(title, 80),
       subtitle: cut(subtitle, 110),
       icon,
+      // What Enter does. Without one it copies the title.
+      enter: action && action.type !== "copy" ? action.type : undefined,
     }));
     console.log(`${id}: “${example.query}” gives ${rows.length} rows`);
   }
