@@ -10,7 +10,9 @@ import { tool } from "./tools.js";
 
 const LAMHIX = "https://github.com/lamhix/lamhix";
 const SOURCE = "https://github.com/lamhix/extensions";
-const DOWNLOAD = `${LAMHIX}/releases/latest`;
+/** Lamhix's own website, where it is downloaded. LAMHIX_SITE says another, to try both on one computer. */
+const HOME = process.env.LAMHIX_SITE ?? "https://lamhix.com";
+const DOWNLOAD = `${HOME}/#download`;
 
 const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const code = (text) => `<code dir="auto">${esc(text)}</code>`;
@@ -91,7 +93,7 @@ function page({ title, description, body }) {
 <main>
 ${body}
 </main>
-<footer><div class="in"><div>Free software under the GPL-3.0.</div><nav><a href="${LAMHIX}">Lamhix</a><a href="${SOURCE}">Extensions on GitHub</a><a href="${SOURCE}/issues">Report a problem</a></nav></div></footer>
+<footer><div class="in"><div>Free software under the GPL-3.0.</div><nav><a href="${HOME}">Lamhix</a><a href="${SOURCE}">Extensions on GitHub</a><a href="${SOURCE}/issues">Report a problem</a></nav></div></footer>
 </body>
 </html>
 `;
