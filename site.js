@@ -58,7 +58,7 @@ function page({ title, description, body }) {
 <body>
 <header><div class="in">
   <a class="brand" href="index.html"><svg viewBox="2 13 60 38" aria-hidden="true"><circle cx="9" cy="32" r="6" fill="#7d8a50"/><circle cx="21" cy="32" r="10" fill="#4f5a2b"/><circle cx="42" cy="32" r="18" fill="#171a0f"/></svg>Lamhix <span>Store</span></a>
-  <nav><a class="far" href="${SOURCE}#add-yours">Add yours</a><a class="far" href="${SOURCE}">GitHub</a><a href="${DOWNLOAD}">Get Lamhix</a></nav>
+  <nav><a class="far" href="add.html">Add yours</a><a class="far" href="${SOURCE}">GitHub</a><a href="${DOWNLOAD}">Get Lamhix</a></nav>
 </div></header>
 <main>
 ${body}
@@ -89,9 +89,9 @@ const index = page({
   <div class="cards">
 ${extensions.map(card).join("\n")}
   </div>
-  <p class="none" role="status" hidden>No extension like that yet. <a href="${SOURCE}#add-yours">Make it</a>?</p>
+  <p class="none" role="status" hidden>No extension like that yet. <a href="add.html">Make it</a>?</p>
 </div></div>
-<section class="make"><div class="in"><div><h2>Missing something? Make it.</h2><p>An extension is one file of TypeScript that takes what you type and answers with rows. Send it, and once it has been read it is here for everyone.</p></div><a class="btn" href="${SOURCE}#add-yours">Add yours</a></div></section>`,
+<section class="make"><div class="in"><div><h2>Missing something? Make it.</h2><p>An extension is one file of TypeScript that takes what you type and answers with rows. Send it, and once it has been read it is here for everyone.</p></div><a class="btn" href="add.html">Add yours</a></div></section>`,
 });
 
 function details(extension) {
@@ -122,10 +122,40 @@ function details(extension) {
   });
 }
 
+const add = page({
+  title: "Add your extension to Lamhix",
+  description: "How to write an extension for Lamhix, try it, and send it to the store.",
+  body: `<div class="one"><div class="in">
+  <a class="back" href="index.html">← All extensions</a>
+  <div class="title"><div><h1>Add your extension</h1><p>One file of TypeScript or JavaScript. All you need is a GitHub account.</p></div></div>
+  <ol class="steps">
+    <li><h2>Get the repository</h2><p>Fork <a href="${SOURCE}">lamhix/extensions</a> on GitHub and clone your fork. You need <a href="https://nodejs.org">Node.js</a> 22 or newer.</p><pre>npm install</pre></li>
+    <li><h2>Start one</h2><p>This makes a small extension that already works, in a folder of its own.</p><pre>npm run new -- my-extension</pre></li>
+    <li><h2>Make it yours</h2><p><code>main.ts</code> takes what is typed and returns rows. <code>extension.toml</code> has its name, your name, and the sites it asks. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><pre>export const search = (typed) => [
+  { title: typed.toUpperCase() },
+];</pre></li>
+    <li><h2>Try it</h2><p>This checks it and puts it in your own Lamhix. Type its keyword and a space.</p><pre>npm run try -- my-extension</pre></li>
+    <li><h2>Show it</h2><p>Put a few searches in <code>example.json</code>. The pictures on its page are drawn from what it answers.</p><pre>npm run examples -- my-extension
+npm run site -- --serve</pre></li>
+    <li><h2>Send it</h2><p>Open a pull request with your folder.</p></li>
+  </ol>
+  <h2 class="then">What happens then</h2>
+  <ul class="after">
+    <li><b>It is checked</b>A check runs by itself and says what is missing.</li>
+    <li><b>Somebody reads it</b>All of the code. If something should change, you hear it in the pull request.</li>
+    <li><b>It is in the store</b>Under your name, here and in Lamhix. People see which sites it goes to before they install it.</li>
+    <li><b>You make it better</b>Send a change with the version one higher. Once it is read, everyone who has it gets it by itself.</li>
+  </ul>
+  <h2 class="then">What it should be like</h2>
+  <ul class="rules"><li>It needs no account, no key and no tracking.</li><li>It names only the sites it needs.</li><li>It says in plain words when something didn’t work.</li><li>Its code can be read: nothing packed, nothing fetched and run.</li></ul>
+</div></div>`,
+});
+
 rmSync("public", { recursive: true, force: true });
 mkdirSync("public");
 cpSync("site", "public", { recursive: true });
 writeFileSync("public/index.html", index);
+writeFileSync("public/add.html", add);
 for (const extension of extensions) writeFileSync(`public/${extension.id}.html`, details(extension));
 console.log(`made public/ with ${extensions.length} extensions`);
 
