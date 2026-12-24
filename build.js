@@ -20,7 +20,7 @@ rmSync("dist", { recursive: true, force: true });
 for (const id of readdirSync("extensions").sort()) {
   const problem = (text) => problems.push(`${id}: ${text}`);
   const dir = `extensions/${id}`;
-  if (!/^[a-z][a-z0-9-]{1,39}$/.test(id) || id === "index") problem("the folder's name must be small letters, digits and -");
+  if (!/^[a-z][a-z0-9-]{1,39}$/.test(id) || ["index", "add"].includes(id)) problem("the folder's name must be small letters, digits and -");
   if (!existsSync(`${dir}/extension.toml`)) {
     problem("has no extension.toml");
     continue;
@@ -45,6 +45,7 @@ for (const id of readdirSync("extensions").sort()) {
   else if (!OFFICIAL.includes(id) && (/lamhix|official/.test(plain) || /\p{Script=Latin}.*[\p{Script=Cyrillic}\p{Script=Greek}]|[\p{Script=Cyrillic}\p{Script=Greek}].*\p{Script=Latin}/u.test(plain))) {
     problem("author must not be mistaken for Lamhix");
   }
+  if (about.author === "Your name") problem("author is still Your name");
   if (about.author?.length > 30) problem("author must be shorter than 31 letters");
   if (!Number.isInteger(about.version) || about.version < 1) problem("needs version, a number from 1 up");
   if (about.main !== "main.js") problem('needs main = "main.js", also when it is written in TypeScript');

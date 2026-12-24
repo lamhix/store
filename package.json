@@ -2,6 +2,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "new": "node new.js new",
+    "try": "npm run -s build && node new.js try",
     "build": "tsc && node build.js",
     "examples": "npm run -s build && node examples.js",
     "store": "tsc && node build.js --store",
