@@ -62,6 +62,10 @@ header nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .about .btn { min-height: 44px; margin-left: auto; padding: 0 20px; }
 .about h2 { font-size: 21px; line-height: 1.25; } .about h2 a { text-decoration: none; } .about h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .about p { color: var(--soft); font-size: 16px; line-height: 1.4; }
+.official, .by { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font: 600 14px/1 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, Ubuntu, sans-serif; letter-spacing: 0; white-space: nowrap; vertical-align: middle; }
+.official { color: var(--sage); } .official svg { width: 15px; height: 15px; }
+.by { color: var(--soft); font-weight: 500; }
+.title .official, .title .by { margin-left: 16px; font-size: 17px; } .title .official svg { width: 20px; height: 20px; }
 .none { color: var(--soft); font-size: 18.5px; }
 
 .app { background: var(--app); color: var(--on-night); border-radius: 18px; overflow: hidden; font-size: 15px; box-shadow: 0 0 0 1px rgba(238, 240, 228, .16), 0 30px 60px -20px rgba(10, 12, 4, .6); }

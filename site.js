@@ -27,6 +27,12 @@ const colour = (extension) => `c${extensions.indexOf(extension) % 4}`;
 const LENS =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>';
 
+/** Who made it: a mark for those by Lamhix itself, a name for the others. */
+const maker = ({ author }) =>
+  author === "Lamhix"
+    ? '<span class="official" title="Made by the people who make Lamhix"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="m4.6 8.3 2.3 2.3 4.5-4.9" fill="none" stroke="#12140d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Official</span>'
+    : `<span class="by">by <bdi>${esc(author)}</bdi></span>`;
+
 /** Lamhix's window with what the extension answers to an example. */
 function app({ icon, keyword }, { query, rows = [] }, attributes = "") {
   const row = (row) =>
@@ -64,11 +70,11 @@ ${body}
 }
 
 function card(extension) {
-  const { id, name, description, icon, keyword, also, examples } = extension;
-  const words = [id, name, description, keyword, ...also].join(" ");
+  const { id, name, description, icon, keyword, also, author, examples } = extension;
+  const words = [id, name, description, keyword, author, ...also].join(" ");
   return `<article class="card" data-words="${esc(words)}">
   <a class="shot ${colour(extension)}" href="${id}.html" tabindex="-1" aria-hidden="true">${app(extension, examples[0])}</a>
-  <div class="about"><span class="ico" aria-hidden="true">${esc(icon)}</span><div><h2><a href="${id}.html">${esc(name)}</a></h2><p>${esc(description)}</p></div><a class="btn" href="${id}.html" aria-label="Get ${esc(name)}">Get</a></div>
+  <div class="about"><span class="ico" aria-hidden="true">${esc(icon)}</span><div><h2><a href="${id}.html">${esc(name)}</a>${maker(extension)}</h2><p>${esc(description)}</p></div><a class="btn" href="${id}.html" aria-label="Get ${esc(name)}">Get</a></div>
 </article>`;
 }
 
@@ -99,7 +105,7 @@ function details(extension) {
     ["Or", also.map(code).join(" ")],
     ["Goes online to", sites.map(esc).join("<br>") || "Nowhere. It works without a connection"],
     ["Your files", "It can’t read them, nor start programs"],
-    ["Made by", esc(author)],
+    ["Made by", author === "Lamhix" ? "Lamhix itself" : `<bdi>${esc(author)}</bdi>. Lamhix has read its code`],
     ["Version", `${esc(version)}, <a href="${SOURCE}/tree/main/extensions/${id}">read its code</a>`],
   ].filter(([, value]) => value);
   return page({
@@ -107,7 +113,7 @@ function details(extension) {
     description: `${description}. An extension for the Lamhix launcher.`,
     body: `<div class="one"><div class="in">
   <a class="back" href="index.html">← All extensions</a>
-  <div class="title"><span class="ico" aria-hidden="true">${esc(icon)}</span><div><h1>${esc(name)}</h1><p>${esc(description)}</p></div><a class="btn" id="install" href="lamhix://store/${id}">Install</a></div>
+  <div class="title"><span class="ico" aria-hidden="true">${esc(icon)}</span><div><h1>${esc(name)}${maker(extension)}</h1><p>${esc(description)}</p></div><a class="btn" id="install" href="lamhix://store/${id}">Install</a></div>
   <p class="said" role="status"><span>Opens Lamhix, where Enter installs it.</span> <a href="${DOWNLOAD}">Get Lamhix</a></p>
   <div class="stage ${colour(extension)}">${examples.map((example, i) => app(extension, example, ` data-example="${i}"${i ? " hidden" : ""}`)).join("")}</div>
   ${chips.length > 1 ? `<div class="chips" role="group" aria-label="Examples">${chips.join("")}</div>` : ""}
