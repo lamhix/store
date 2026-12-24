@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- The icon's circles without the tile, lighter so they read on dark bars. -->
+  <circle cx="9" cy="32" r="6" fill="#9aa86f"/>
+  <circle cx="21" cy="32" r="10" fill="#c3cd9e"/>
+  <circle cx="42" cy="32" r="18" fill="#eef1de"/>
+</svg>

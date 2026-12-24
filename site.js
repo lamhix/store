@@ -1,0 +1,137 @@
+// Makes the store's website in public/: a page with all extensions, and one for each. No
+// server and nothing from elsewhere, only files. With --serve it shows it on this computer.
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { parse } from "smol-toml";
+
+const LAMHIX = "https://github.com/lamhix/lamhix";
+const SOURCE = "https://github.com/lamhix/extensions";
+const DOWNLOAD = `${LAMHIX}/releases/latest`;
+
+const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const code = (text) => `<code dir="auto">${esc(text)}</code>`;
+const read = (file) => readFileSync(file, "utf8");
+
+const extensions = readdirSync("extensions")
+  .map((id) => ({
+    id,
+    also: [],
+    sites: [],
+    ...parse(read(`extensions/${id}/extension.toml`)),
+    examples: JSON.parse(read(`extensions/${id}/example.json`)),
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+/** The colour behind its picture, the same on both pages. */
+const colour = (extension) => `c${extensions.indexOf(extension) % 4}`;
+
+const LENS =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>';
+
+/** Lamhix's window with what the extension answers to an example. */
+function app({ icon, keyword }, { query, rows = [] }, attributes = "") {
+  const row = (row) =>
+    `<div class="row"><span class="ico">${esc(row.icon ?? icon)}</span><span class="t"><b dir="auto">${esc(row.title)}</b>${row.subtitle ? `<small dir="auto">${esc(row.subtitle)}</small>` : ""}</span></div>`;
+  return `<div class="app"${attributes}><div class="bar">${LENS}<span dir="auto">${esc(`${keyword} ${query}`)}</span></div><div class="rows">${rows.map(row).join("")}</div></div>`;
+}
+
+function page({ title, description, body }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta name="theme-color" content="#c3cd9e">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="store.js" defer></script>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="index.html"><svg viewBox="2 13 60 38" aria-hidden="true"><circle cx="9" cy="32" r="6" fill="#7d8a50"/><circle cx="21" cy="32" r="10" fill="#4f5a2b"/><circle cx="42" cy="32" r="18" fill="#171a0f"/></svg>Lamhix <span>Store</span></a>
+  <nav><a class="far" href="${SOURCE}#add-yours">Add yours</a><a class="far" href="${SOURCE}">GitHub</a><a href="${DOWNLOAD}">Get Lamhix</a></nav>
+</div></header>
+<main>
+${body}
+</main>
+<footer><div class="in"><div>Free software under the GPL-3.0.</div><nav><a href="${LAMHIX}">Lamhix</a><a href="${SOURCE}">Extensions on GitHub</a><a href="${SOURCE}/issues">Report a problem</a></nav></div></footer>
+</body>
+</html>
+`;
+}
+
+function card(extension) {
+  const { id, name, description, icon, keyword, also, examples } = extension;
+  const words = [id, name, description, keyword, ...also].join(" ");
+  return `<article class="card" data-words="${esc(words)}">
+  <a class="shot ${colour(extension)}" href="${id}.html" tabindex="-1" aria-hidden="true">${app(extension, examples[0])}</a>
+  <div class="about"><span class="ico" aria-hidden="true">${esc(icon)}</span><div><h2><a href="${id}.html">${esc(name)}</a></h2><p>${esc(description)}</p></div><a class="btn" href="${id}.html" aria-label="Get ${esc(name)}">Get</a></div>
+</article>`;
+}
+
+const index = page({
+  title: "Extensions for Lamhix",
+  description: "Small tools that answer inside Lamhix as you type. Each says which sites it goes to, and none can read your files.",
+  body: `<div class="top"><div class="in">
+  <div class="words"><h1>Teach Lamhix something new.</h1><p>Small tools that answer in Lamhix as you type. Each says which sites it goes to, and none can read your files.</p></div>
+  <label class="find">${LENS}<input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Search extensions" aria-label="Search extensions"></label>
+</div></div>
+<div class="band"><div class="in">
+  <div class="cards">
+${extensions.map(card).join("\n")}
+  </div>
+  <p class="none" role="status" hidden>No extension like that yet. <a href="${SOURCE}#add-yours">Make it</a>?</p>
+</div></div>
+<section class="make"><div class="in"><div><h2>Missing something? Make it.</h2><p>An extension is one file of TypeScript that takes what you type and answers with rows. Send it, and once it has been read it is here for everyone.</p></div><a class="btn" href="${SOURCE}#add-yours">Add yours</a></div></section>`,
+});
+
+function details(extension) {
+  const { id, name, description, icon, keyword, also, sites, author, version, examples } = extension;
+  const chips = examples.map(
+    ({ query }, i) =>
+      `<button type="button" class="chip" dir="auto" data-example="${i}" aria-pressed="${i === 0}">${esc(`${keyword} ${query}`.trim())}</button>`,
+  );
+  const facts = [
+    ["Type", `${code(keyword)} and a space`],
+    ["Or", also.map(code).join(" ")],
+    ["Goes online to", sites.map(esc).join("<br>") || "Nowhere. It works without a connection"],
+    ["Your files", "It can’t read them, nor start programs"],
+    ["Made by", esc(author)],
+    ["Version", `${esc(version)}, <a href="${SOURCE}/tree/main/extensions/${id}">read its code</a>`],
+  ].filter(([, value]) => value);
+  return page({
+    title: `${name} for Lamhix`,
+    description: `${description}. An extension for the Lamhix launcher.`,
+    body: `<div class="one"><div class="in">
+  <a class="back" href="index.html">← All extensions</a>
+  <div class="title"><span class="ico" aria-hidden="true">${esc(icon)}</span><div><h1>${esc(name)}</h1><p>${esc(description)}</p></div><a class="btn" id="install" href="lamhix://store/${id}">Install</a></div>
+  <p class="said" role="status"><span>Opens Lamhix, where Enter installs it.</span> <a href="${DOWNLOAD}">Get Lamhix</a></p>
+  <div class="stage ${colour(extension)}">${examples.map((example, i) => app(extension, example, ` data-example="${i}"${i ? " hidden" : ""}`)).join("")}</div>
+  ${chips.length > 1 ? `<div class="chips" role="group" aria-label="Examples">${chips.join("")}</div>` : ""}
+  <dl class="facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>
+</div></div>`,
+  });
+}
+
+rmSync("public", { recursive: true, force: true });
+mkdirSync("public");
+cpSync("site", "public", { recursive: true });
+writeFileSync("public/index.html", index);
+for (const extension of extensions) writeFileSync(`public/${extension.id}.html`, details(extension));
+console.log(`made public/ with ${extensions.length} extensions`);
+
+if (process.argv.includes("--serve")) {
+  const types = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml" };
+  const server = createServer((request, response) => {
+    const path = new URL(request.url, "http://localhost").pathname.slice(1) || "index.html";
+    // Only the names that are there, so nothing outside can be asked for.
+    const name = [path, `${path}.html`].find((name) => readdirSync("public").includes(name));
+    if (!name) return response.writeHead(404).end("Not here");
+    response.writeHead(200, { "Content-Type": `${types[name.split(".").pop()]}; charset=utf-8` });
+    response.end(readFileSync(`public/${name}`));
+  });
+  server.listen(4600, "127.0.0.1", () => console.log("http://localhost:4600"));
+}
