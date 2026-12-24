@@ -1,0 +1,93 @@
+// Checks every extension and makes it as Lamhix runs it, in dist/<id>.
+//
+// With --store it also writes store.json, the list that Lamhix's store shows, with the
+// files of every extension in it. It is made from the sources here and nothing else, so
+// what was reviewed is what people get. Lamhix takes it only with a signature.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { build } from "esbuild";
+import { parse } from "smol-toml";
+
+const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+const problems = [];
+const extensions = [];
+/** Which extension has a keyword already. */
+const words = new Map();
+
+rmSync("dist", { recursive: true, force: true });
+for (const id of readdirSync("extensions").sort()) {
+  const problem = (text) => problems.push(`${id}: ${text}`);
+  const dir = `extensions/${id}`;
+  if (!/^[a-z][a-z0-9-]{1,39}$/.test(id)) problem("the folder's name must be small letters, digits and -");
+  if (!existsSync(`${dir}/extension.toml`)) {
+    problem("has no extension.toml");
+    continue;
+  }
+  const manifest = read(`${dir}/extension.toml`);
+  let about;
+  try {
+    about = parse(manifest);
+  } catch (err) {
+    problem(`extension.toml: ${err.message}`);
+    continue;
+  }
+  for (const key of ["name", "description", "author", "keyword", "icon"]) {
+    if (typeof about[key] !== "string" || !about[key].trim()) problem(`needs ${key} in extension.toml`);
+  }
+  if (about.description?.length > 69 || about.description?.endsWith(".")) {
+    problem("description must be shorter than 70 letters, without a full stop");
+  }
+  if (!Number.isInteger(about.version) || about.version < 1) problem("needs version, a number from 1 up");
+  if (about.main !== "main.js") problem('needs main = "main.js", also when it is written in TypeScript');
+  if (about.run) problem("run is only for programs of your own");
+  for (const site of about.sites ?? []) {
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(site)) problem(`${site} in sites is not the name of a site`);
+  }
+  for (const word of [about.keyword, ...(about.also ?? [])].map((word) => String(word).toLowerCase())) {
+    if (words.has(word)) problem(`${words.get(word)} already uses the word "${word}"`);
+    words.set(word, id);
+  }
+
+  const source = ["main.ts", "main.js"].map((name) => `${dir}/${name}`).filter((file) => existsSync(file));
+  if (source.length !== 1) {
+    problem("needs one main.ts or main.js");
+    continue;
+  }
+  const { outputFiles } = await build({
+    entryPoints: source,
+    bundle: true,
+    format: "esm",
+    target: "es2023",
+    charset: "utf8",
+    write: false,
+  });
+  const files = { "main.js": outputFiles[0].text, "extension.toml": manifest };
+  mkdirSync(`dist/${id}`, { recursive: true });
+  for (const [name, text] of Object.entries(files)) writeFileSync(`dist/${id}/${name}`, text);
+  extensions.push({ id, version: about.version, files });
+}
+
+if (process.argv.includes("--store") && !problems.length) store();
+if (problems.length) {
+  for (const problem of problems) console.error(problem);
+  process.exit(1);
+}
+console.log(`${extensions.length} extensions are fine`);
+
+function store() {
+  const old = existsSync("store.json") ? JSON.parse(read("store.json")) : { number: 0, extensions: [] };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const list = extensions.map(({ id, files }) => ({ id, files }));
+  if (same(list, old.extensions)) return console.log("store.json has all of it already");
+  for (const { id, version, files } of extensions) {
+    const before = old.extensions.find((extension) => extension.id === id);
+    if (!before || same(before.files, files)) continue;
+    const was = parse(before.files["extension.toml"]).version;
+    if (version <= was) problems.push(`${id}: it changed, so its version must be more than ${was}`);
+  }
+  if (problems.length) return;
+  // Lamhix never goes back to a list with a smaller number.
+  const number = old.number + 1;
+  writeFileSync("store.json", `${JSON.stringify({ number, extensions: list }, null, 1)}\n`);
+  rmSync("store.json.minisig", { force: true });
+  console.log(`made store.json, number ${number}. It has to be signed`);
+}

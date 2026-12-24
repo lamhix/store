@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node build.js",
+    "store": "tsc && node build.js --store"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "smol-toml": "^1.4.0",
+    "typescript": "^5.9.0"
+  }
+}
