@@ -17,7 +17,7 @@ rmSync("dist", { recursive: true, force: true });
 for (const id of readdirSync("extensions").sort()) {
   const problem = (text) => problems.push(`${id}: ${text}`);
   const dir = `extensions/${id}`;
-  if (!/^[a-z][a-z0-9-]{1,39}$/.test(id)) problem("the folder's name must be small letters, digits and -");
+  if (!/^[a-z][a-z0-9-]{1,39}$/.test(id) || id === "index") problem("the folder's name must be small letters, digits and -");
   if (!existsSync(`${dir}/extension.toml`)) {
     problem("has no extension.toml");
     continue;
@@ -51,6 +51,12 @@ for (const id of readdirSync("extensions").sort()) {
   if (source.length !== 1) {
     problem("needs one main.ts or main.js");
     continue;
+  }
+  try {
+    const examples = JSON.parse(read(`${dir}/example.json`));
+    if (!examples.length || examples.some(({ query }) => typeof query !== "string")) throw 0;
+  } catch {
+    problem('needs example.json, such as [{ "query": "amman" }]: searches that show what it does');
   }
   const { outputFiles } = await build({
     entryPoints: source,
