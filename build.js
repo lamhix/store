@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
 import { parse } from "smol-toml";
+import { CATEGORIES } from "./categories.js";
 import { wrongWith } from "./icon.js";
 
 /** Made by the people who make Lamhix. Only these, named in package.json there, may say so. */
@@ -58,6 +59,9 @@ for (const id of readdirSync("extensions").sort()) {
   if (!Array.isArray(people) || nobody || people.some((name) => typeof name !== "string" || !/^[a-z\d](?:-?[a-z\d]){0,38}$/i.test(name))) {
     problem('needs contributors in extension.toml: the GitHub names of who wrote it, such as ["your-name"]');
   }
+  const choice = `category in extension.toml must be one of ${Object.keys(CATEGORIES).join(", ")}`;
+  if (!about.category && process.argv.includes("--making")) console.log(`${id}: still to choose, ${choice}`);
+  else if (!Object.hasOwn(CATEGORIES, about.category ?? "")) problem(choice);
   if (about.author === "Your name") problem("author is still Your name");
   if (about.author?.length > 30) problem("author must be shorter than 31 letters");
   if (!Number.isInteger(about.version) || about.version < 1) problem("needs version, a number from 1 up");

@@ -5,6 +5,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { parse } from "smol-toml";
+import { CATEGORIES } from "./categories.js";
 import { tool } from "./tools.js";
 
 const LAMHIX = "https://github.com/lamhix/lamhix";
@@ -99,12 +100,13 @@ ${body}
 `;
 }
 
-/** What package.json of the checkout says about the first page: which come first, in what groups. */
-const { featured = [], groups = {} } = JSON.parse(read("package.json"));
+/** The few at the top of the first page, as package.json of the checkout names them. */
+const { featured = [] } = JSON.parse(read("package.json"));
 const one = (id) => extensions.find((extension) => extension.id === id);
-const grouped = Object.entries(groups).map(([name, ids]) => [name, ids.map(one).filter(Boolean)]);
-const rest = extensions.filter(({ id }) => !Object.values(groups).flat().includes(id));
-if (rest.length) grouped.push([grouped.length ? "More" : "All", rest]);
+/** Each category that has any. One that is still being made may not have chosen yet. */
+const grouped = Object.entries(CATEGORIES)
+  .map(([key, name]) => [name, extensions.filter(({ category }) => (category || "other") === key)])
+  .filter(([, all]) => all.length);
 
 /** Who made it, with their picture when it is not from Lamhix itself. */
 const by = (extension) =>
@@ -204,7 +206,7 @@ const add = page({
 cd extensions
 npm install</pre></li>
     <li><h2>Start your extension</h2><p>This makes the folder <code>extensions/my-extension</code> with a small extension that works, and puts it in your Lamhix: type <code>my-extension</code> and a space there to try it. Leave it running while you work.</p><pre>npm start my-extension</pre></li>
-    <li><h2>Make it yours</h2><p>Change the files in that folder. Each time you save, Lamhix has the change. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><dl class="files"><div><dt>main.ts</dt><dd>What it does: takes what is typed and returns rows</dd></div><div><dt>extension.toml</dt><dd>Its name and description, the word that opens it, your name, your GitHub name for your picture, and the sites it asks</dd></div><div><dt>icon.svg</dt><dd>Its icon, if you draw one. Until then it has an emoji</dd></div></dl></li>
+    <li><h2>Make it yours</h2><p>Change the files in that folder. Each time you save, Lamhix has the change. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><dl class="files"><div><dt>main.ts</dt><dd>What it does: takes what is typed and returns rows</dd></div><div><dt>extension.toml</dt><dd>Its name and description, the word that opens it, its category, your name, your GitHub name for your picture, and the sites it asks</dd></div><div><dt>icon.svg</dt><dd>Its icon, if you draw one. Until then it has an emoji</dd></div></dl></li>
     <li><h2>Send it</h2><p>Stop the command of step 2 with Ctrl+C, and put your work on GitHub with these. Then open your copy there and press <b>Contribute</b>, then <b>Open pull request</b>. That is all.</p><pre>git add extensions/my-extension
 git commit -m "Add My Extension"
 git push</pre></li>

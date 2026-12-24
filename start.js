@@ -7,6 +7,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, watch, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { CATEGORIES } from "./categories.js";
 import { TSC, tool } from "./tools.js";
 
 const id = process.argv[2] ?? "";
@@ -82,6 +83,8 @@ function make() {
 description = "What it does, in a few words"
 # You type this and a space.
 keyword = "${id}"
+# Where it is in the store: ${Object.keys(CATEGORIES).join(", ")}.
+category = ""
 # Or draw one: an icon.svg beside this file goes before the emoji.
 icon = "✨"
 author = ${JSON.stringify(git || "Your name")}

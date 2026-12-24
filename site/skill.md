@@ -61,6 +61,7 @@ Lamhix of this computer and writes `example.json`. Before you write, read:
 | `name` | As people would look for it: `Rust Crates` |
 | `description` | Shorter than 70 letters, no full stop, says what it does |
 | `keyword` | One short word that no other extension uses, and not `f`, `fo`, `b`, `p`, `w`, `ws`, `clip`, `kill`, `port`, `timer` or `store` |
+| `category` | Where it is in the store: `everyday`, `developers`, `knowledge`, `design`, `fun`, or `other` if none of them fits |
 | `also` | Other words for it, also in other languages. Optional |
 | `author` | The person's name, as they want it shown. Never Lamhix |
 | `contributors` | GitHub names of who wrote it: `gh api user --jq .login` |
