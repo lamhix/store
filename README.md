@@ -9,6 +9,7 @@ brings all of this along.
 | `npm start my-extension` | Makes one, or goes on with it: puts it in your Lamhix and shows its page (`start.js`) |
 | `npm run build` | Checks every extension (`build.js`, and `icon.js` for the icons) |
 | `npm run site` | Makes the website in `public`, plain files for any host (`site.js` and `site`) |
+| `npm run release` | Sends out what is new: makes the list, has it signed and pushes it (`release.js`) |
 
 `examples.js` asks an extension for the rows that the pictures of the website are drawn
 from. `lamhix.d.ts` is what an extension can use, the same file as in Lamhix.

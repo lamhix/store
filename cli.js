@@ -4,6 +4,7 @@
 //   lamhix-store start my-extension   makes or goes on with one
 //   lamhix-store build                checks them all
 //   lamhix-store site [--serve]       makes the website in public/
+//   lamhix-store release              sends out what is new
 import { spawnSync } from "node:child_process";
 import { TSC, tool } from "./tools.js";
 
@@ -17,6 +18,7 @@ const COMMANDS = {
     COMMANDS.build();
     run(tool("site.js"), ...args);
   },
+  release: () => run(tool("release.js")),
 };
 
 function run(...args) {
