@@ -27,8 +27,7 @@ const fine = await go();
 if (once) process.exit(fine ? 0 : 1);
 // Saving is often more than one change.
 let soon;
-watch(dir, (_, name) => {
-  if (name === "example.json") return;
+watch(dir, () => {
   clearTimeout(soon);
   soon = setTimeout(go, 300);
 });

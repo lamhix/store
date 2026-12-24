@@ -48,7 +48,8 @@ npm start my-extension once
 
 The name is small letters, digits and `-`. This makes `extensions/my-extension` with a small
 extension that works. Run it again after each change: it checks the extension, puts it in the
-Lamhix of this computer and writes `example.json`. Before you write, read:
+Lamhix of this computer and writes what its examples answer to `answers/my-extension.json`.
+Before you write, read:
 
 - `node_modules/lamhix-store/lamhix.d.ts`: all that an extension can use.
 - `extensions/weather/main.ts` for one that asks a site, `extensions/notes/main.ts` for one
@@ -67,7 +68,7 @@ Lamhix of this computer and writes `example.json`. Before you write, read:
 | `contributors` | GitHub names of who wrote it: `gh api user --jq .login` |
 | `version` | `1`, and one more with every change once it is in the store |
 | `main` | Always `"main.js"`, also when you write `main.ts` |
-| `examples` | Two or three searches that show it at its best |
+| `examples` | Two or three searches that show it at its best. The store runs them and plays them on its page. If it shows little without something saved, put that in `saved.json` |
 | `sites` | Each site it asks, only the name: `api.example.com`. Leave it out if there is none |
 | `delay_ms` | `300` when it asks a site, so that it isn't asked for every letter |
 
@@ -108,7 +109,8 @@ own; don't copy a company's logo. Take the `icon` line out of `extension.toml` t
 
 ## 4. Try it
 
-1. Run `npm start my-extension once` and read `example.json`: the rows it really gives.
+1. Run `npm start my-extension once` and read `answers/my-extension.json`: the rows it
+   really gives. The store makes its own when it takes the extension in; don't send yours.
    Are they right, and would the person understand them?
 2. Try what goes wrong too: put an odd search in `examples` for a moment, look, and take it
    out again.

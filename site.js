@@ -25,7 +25,8 @@ const extensions = readdirSync("extensions")
     sites: [],
     picture: existsSync(`extensions/${id}/icon.svg`),
     ...parse(read(`extensions/${id}/extension.toml`)),
-    examples: JSON.parse(read(`extensions/${id}/example.json`)),
+    // What examples.js has kept. While one is being made, the others may not have any.
+    examples: existsSync(`answers/${id}.json`) ? JSON.parse(read(`answers/${id}.json`)).examples : [],
   }))
   .sort((a, b) => a.name.localeCompare(b.name));
 /** Everyone who wrote one, by their names on GitHub. */
@@ -123,7 +124,7 @@ function card(extension) {
 function star(extension, at) {
   const { id, name, description, examples } = extension;
   const example = examples.find(({ query, rows }) => query && rows.length > 2) ?? examples[0];
-  return `<li class="star s${at}"><div class="say">${ico(extension)}<h3><a href="${id}.html">${esc(name)}</a></h3><p>${esc(description)}</p><span class="get" aria-hidden="true">Get</span></div>${at ? "" : `<div class="shot" aria-hidden="true">${app(extension, example)}</div>`}</li>`;
+  return `<li class="star s${at}"><div class="say">${ico(extension)}<h3><a href="${id}.html">${esc(name)}</a></h3><p>${esc(description)}</p><span class="get" aria-hidden="true">Get</span></div>${at || !example ? "" : `<div class="shot" aria-hidden="true">${app(extension, example)}</div>`}</li>`;
 }
 
 const index = page({
@@ -176,8 +177,8 @@ function details(extension) {
   <a class="back" href="index.html">← All extensions</a>
   <div class="title">${ico(extension)}<div><h1>${esc(name)}${maker(extension)}</h1><p>${esc(description)}</p></div>
   <div class="take"><a class="btn" id="install" href="lamhix://store/${id}">Install</a><p class="said" role="status"><span>Opens Lamhix.</span> <a href="${DOWNLOAD}">Get Lamhix</a></p></div></div>
-  <div class="stage demo ${colour(extension)}" role="group" aria-label="What it answers">${examples.map((example, i) => scene(extension, example, i)).join("")}<button type="button" class="play" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="go" d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z"/><path class="stop" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button></div>
-  <div class="chips" role="group" aria-label="Examples">${chips.join("")}</div>
+  ${examples.length ? `<div class="stage demo ${colour(extension)}" role="group" aria-label="What it answers">${examples.map((example, i) => scene(extension, example, i)).join("")}<button type="button" class="play" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="go" d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z"/><path class="stop" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button></div>
+  <div class="chips" role="group" aria-label="Examples">${chips.join("")}</div>` : ""}
   <div class="facts">
     <section><h2>Type</h2><p class="big">${code(keyword)} and a space</p>${words.length ? `<p>or ${words.slice(0, 6).join(" ")}</p>${words.length > 6 ? `<details><summary>${words.length - 6} more words</summary><p>${words.slice(6).join(" ")}</p></details>` : ""}` : ""}</section>
     <section><h2>Goes online to</h2><p class="big">${sites.map(esc).join("<br>") || "Nowhere"}</p><p>${sites.length ? "And no other site." : "It works without a connection."} It can’t read your files or start programs.</p></section>

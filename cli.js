@@ -16,6 +16,7 @@ const COMMANDS = {
   },
   site(...args) {
     COMMANDS.build();
+    run(tool("examples.js"));
     run(tool("site.js"), ...args);
   },
   release: () => run(tool("release.js")),

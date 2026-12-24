@@ -82,10 +82,6 @@ for (const id of readdirSync("extensions").sort()) {
   }
   if (!Array.isArray(about.examples) || !about.examples.length || about.examples.some((query) => typeof query !== "string")) {
     problem('needs examples in extension.toml, such as ["amman", "tokyo"]: searches that show what it does');
-  } else if (!process.argv.includes("--making")) {
-    const shown = existsSync(`${dir}/example.json`) ? JSON.parse(read(`${dir}/example.json`)) : [];
-    const same = shown.length === about.examples.length && shown.every(({ query, rows }, i) => query === about.examples[i] && rows?.length);
-    if (!same) problem(`its examples have no answers yet: npm start ${id}`);
   }
   const { outputFiles } = await build({
     entryPoints: source,
