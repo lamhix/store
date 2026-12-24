@@ -9,7 +9,7 @@ import { parse } from "smol-toml";
 import { wrongWith } from "./icon.js";
 
 /** Made by the people who make Lamhix. Only these may say so. */
-const OFFICIAL = ["crates", "dictionary", "github", "mdn", "notes", "npm", "quran", "tldr", "weather", "wikipedia"];
+const OFFICIAL = ["crates", "dictionary", "github", "mdn", "notes", "npm", "prayer", "quran", "tldr", "weather", "wikipedia"];
 
 const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const problems = [];
