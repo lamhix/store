@@ -14,7 +14,8 @@ if (!/^[a-z][a-z0-9-]{1,39}$/.test(id)) {
   process.exit(1);
 }
 const dir = `extensions/${id}`;
-if (!existsSync(dir)) make();
+// Also when the folder was made by hand and is still empty.
+if (!existsSync(dir) || !readdirSync(dir).length) make();
 
 let busy = false;
 let again = false;
@@ -69,7 +70,7 @@ function make() {
   // The fork this is a clone of is theirs.
   const origin = spawnSync("git", ["remote", "get-url", "origin"], { encoding: "utf8" }).stdout ?? "";
   const [, account = "lamhix"] = /github\.com[:/]([\w-]+)\//.exec(origin) ?? [];
-  mkdirSync(dir);
+  mkdirSync(dir, { recursive: true });
   writeFileSync(
     `${dir}/extension.toml`,
     `name = ${JSON.stringify(name)}
