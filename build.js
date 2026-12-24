@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
 import { parse } from "smol-toml";
+import { wrongWith } from "./icon.js";
 
 /** Made by the people who make Lamhix. Only these may say so. */
 const OFFICIAL = ["crates", "notes", "weather", "wikipedia"];
@@ -20,7 +21,7 @@ rmSync("dist", { recursive: true, force: true });
 for (const id of readdirSync("extensions").sort()) {
   const problem = (text) => problems.push(`${id}: ${text}`);
   const dir = `extensions/${id}`;
-  if (!/^[a-z][a-z0-9-]{1,39}$/.test(id) || ["index", "add"].includes(id)) problem("the folder's name must be small letters, digits and -");
+  if (!/^[a-z][a-z0-9-]{1,39}$/.test(id) || ["index", "add", "mark"].includes(id)) problem("the folder's name must be small letters, digits and -");
   if (!existsSync(`${dir}/extension.toml`)) {
     problem("has no extension.toml");
     continue;
@@ -33,9 +34,13 @@ for (const id of readdirSync("extensions").sort()) {
     problem(`extension.toml: ${err.message}`);
     continue;
   }
-  for (const key of ["name", "description", "author", "keyword", "icon"]) {
+  for (const key of ["name", "description", "author", "keyword"]) {
     if (typeof about[key] !== "string" || !about[key].trim()) problem(`needs ${key} in extension.toml`);
   }
+  const icon = existsSync(`${dir}/icon.svg`) ? read(`${dir}/icon.svg`) : undefined;
+  const wrong = icon !== undefined && wrongWith(icon);
+  if (wrong) problem(`icon.svg ${wrong}`);
+  if (icon === undefined && !(typeof about.icon === "string" && about.icon.trim())) problem("needs an icon.svg, or an emoji as icon in extension.toml");
   if (about.description?.length > 69 || about.description?.endsWith(".")) {
     problem("description must be shorter than 70 letters, without a full stop");
   }
@@ -78,7 +83,7 @@ for (const id of readdirSync("extensions").sort()) {
     charset: "utf8",
     write: false,
   });
-  const files = { "main.js": outputFiles[0].text, "extension.toml": manifest };
+  const files = { "main.js": outputFiles[0].text, "extension.toml": manifest, ...(icon && { "icon.svg": icon }) };
   mkdirSync(`dist/${id}`, { recursive: true });
   for (const [name, text] of Object.entries(files)) writeFileSync(`dist/${id}/${name}`, text);
   extensions.push({ id, about, version: about.version, files });

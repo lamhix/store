@@ -72,6 +72,7 @@ function make() {
 description = "What it does, in a few words"
 # You type this and a space.
 keyword = "${id}"
+# Or draw one: an icon.svg beside this file goes before the emoji.
 icon = "✨"
 author = ${JSON.stringify(git || "Your name")}
 # One more with every change, once it is in the store.

@@ -82,6 +82,7 @@ header nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .row b { font-weight: 500; white-space: pre; }
 .row small { color: #a0a58d; font-size: 13px; }
 .ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #2d3024; font-size: 18px; line-height: 1; }
+img.ico, .about img.ico, .title img.ico { background: none; border-radius: 0; }
 .about .ico { width: 48px; height: 48px; border-radius: 13px; background: #2a2e1f; font-size: 25px; }
 
 .one { padding: clamp(28px, 4vw, 52px) var(--edge) clamp(56px, 7vw, 100px); }

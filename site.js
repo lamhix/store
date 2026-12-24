@@ -1,7 +1,7 @@
 // Makes the store's website in public/: a page with all extensions, and one for each. No
 // server and nothing from elsewhere, only files. With --serve it shows it on this computer.
 // With --only-serve it makes nothing and shows what is there.
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { parse } from "smol-toml";
 
@@ -18,6 +18,7 @@ const extensions = readdirSync("extensions")
     id,
     also: [],
     sites: [],
+    picture: existsSync(`extensions/${id}/icon.svg`),
     ...parse(read(`extensions/${id}/extension.toml`)),
     examples: JSON.parse(read(`extensions/${id}/example.json`)),
   }))
@@ -34,8 +35,11 @@ const maker = ({ author }) =>
     ? '<span class="official" title="Made by the people who make Lamhix"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="m4.6 8.3 2.3 2.3 4.5-4.9" fill="none" stroke="#12140d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Official</span>'
     : `<span class="by">by <bdi>${esc(author)}</bdi></span>`;
 
-/** Its emoji, or that of a row. */
-const ico = ({ icon }, emoji) => `<span class="ico" aria-hidden="true">${esc(emoji ?? icon)}</span>`;
+/** Its icon, or the emoji of a row. A picture is an <img>, in which nothing can run. */
+const ico = ({ id, picture, icon }, emoji) =>
+  emoji || !picture
+    ? `<span class="ico" aria-hidden="true">${esc(emoji ?? icon)}</span>`
+    : `<img class="ico" src="${id}.svg" alt="">`;
 
 /** Lamhix's window with what the extension answers to an example. */
 function app(extension, { query, rows = [] }, attributes = "") {
@@ -135,7 +139,7 @@ const add = page({
   <ol class="steps">
     <li><h2>Start one</h2><p>Fork <a href="${SOURCE}">lamhix/extensions</a> on GitHub, clone your fork and run this in it. You need <a href="https://nodejs.org">Node.js</a> 22 or newer. It makes a small extension that works, puts it in your Lamhix and shows its page on your computer.</p><pre>npm install
 npm start my-extension</pre></li>
-    <li><h2>Make it yours</h2><p><code>main.ts</code> takes what is typed and returns rows. <code>extension.toml</code> has its name, yours, and the sites it asks. Save, and Lamhix and the page have it. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><pre>export const search = (typed) => [
+    <li><h2>Make it yours</h2><p><code>main.ts</code> takes what is typed and returns rows. <code>extension.toml</code> has its name, yours, and the sites it asks. An <code>icon.svg</code> is its icon. Save, and Lamhix and the page have it. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><pre>export const search = (typed) => [
   { title: typed.toUpperCase() },
 ];</pre></li>
     <li><h2>Send it</h2><p>Open a pull request with your folder.</p><pre>git add extensions/my-extension
@@ -163,9 +167,10 @@ function write() {
   writeFileSync("public/add.html", add);
   for (const extension of extensions) {
     writeFileSync(`public/${extension.id}.html`, details(extension));
-    }
+    if (extension.picture) cpSync(`extensions/${extension.id}/icon.svg`, `public/${extension.id}.svg`);
+  }
   // What is no longer made, such as the page of one that is gone.
-  const made = [...readdirSync("site"), "index.html", "add.html", ...extensions.map(({ id }) => `${id}.html`)];
+  const made = [...readdirSync("site"), "index.html", "add.html", ...extensions.flatMap(({ id, picture }) => [`${id}.html`, picture && `${id}.svg`])];
   for (const name of readdirSync("public")) if (!made.includes(name)) rmSync(`public/${name}`, { recursive: true });
   console.log(`made public/ with ${extensions.length} extensions`);
 }
