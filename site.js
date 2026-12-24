@@ -158,14 +158,14 @@ const add = page({
   description: "How to write an extension for Lamhix, try it, and send it to the store.",
   body: `<div class="one"><div class="in">
   <a class="back" href="index.html">← All extensions</a>
-  <div class="title"><div><h1>Add your extension</h1><p>One command and one file of TypeScript or JavaScript.</p></div></div>
+  <div class="title"><div><h1>Add your extension</h1><p>Four steps, and one file of TypeScript or JavaScript.</p></div></div>
   <ol class="steps">
-    <li><h2>Start one</h2><p>Fork <a href="${SOURCE}">lamhix/extensions</a> on GitHub, clone your fork and run this in it. You need <a href="https://nodejs.org">Node.js</a> 22 or newer. It makes a small extension that works, puts it in your Lamhix and shows its page on your computer.</p><pre>npm install
-npm start my-extension</pre></li>
-    <li><h2>Make it yours</h2><p><code>main.ts</code> takes what is typed and returns rows. <code>extension.toml</code> has its name, yours, your GitHub name for your picture, and the sites it asks. An <code>icon.svg</code> is its icon. Save, and Lamhix and the page have it. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><pre>export const search = (typed) => [
-  { title: typed.toUpperCase() },
-];</pre></li>
-    <li><h2>Send it</h2><p>Open a pull request with your folder.</p><pre>git add extensions/my-extension
+    <li><h2>Get a copy</h2><p>Open <a href="${SOURCE}">lamhix/extensions</a> on GitHub and press <b>Fork</b>: that makes a copy under your name. Then bring it to your computer. You need <a href="https://git-scm.com">Git</a> and <a href="https://nodejs.org">Node.js</a> 22 or newer.</p><pre>git clone https://github.com/<i>your-name</i>/extensions
+cd extensions
+npm install</pre></li>
+    <li><h2>Start your extension</h2><p>This makes the folder <code>extensions/my-extension</code> with a small extension that works, and puts it in your Lamhix: type <code>my-extension</code> and a space there to try it. Leave it running while you work.</p><pre>npm start my-extension</pre></li>
+    <li><h2>Make it yours</h2><p>Change the files in that folder. Each time you save, Lamhix has the change. <a href="${LAMHIX}/blob/main/docs/extensions.md">Everything it can do</a>.</p><dl class="files"><div><dt>main.ts</dt><dd>What it does: takes what is typed and returns rows</dd></div><div><dt>extension.toml</dt><dd>Its name and description, the word that opens it, your name, your GitHub name for your picture, and the sites it asks</dd></div><div><dt>icon.svg</dt><dd>Its icon, if you draw one. Until then it has an emoji</dd></div></dl></li>
+    <li><h2>Send it</h2><p>Stop the command of step 2 with Ctrl+C, and put your work on GitHub with these. Then open your copy there and press <b>Contribute</b>, then <b>Open pull request</b>. That is all.</p><pre>git add extensions/my-extension
 git commit -m "Add My Extension"
 git push</pre></li>
   </ol>
