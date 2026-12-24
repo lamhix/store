@@ -1,8 +1,9 @@
 // Sends out what is new in lamhix/extensions: makes store.json from what is on GitHub now,
 // has it signed, and pushes both. Every installed Lamhix takes it within some hours.
 //
-// It is for whoever has the key of Lamhix's releases, with a checkout of lamhix/lamhix
-// beside this one. The password of the key is asked for there; nothing here sees it.
+// GitHub runs it for each extension that is taken in, with the key of the store. By hand it
+// takes the key of Lamhix's releases, whose password is asked for by the program that signs.
+// Either way with a checkout of lamhix/lamhix beside this one.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { TSC, tool } from "./tools.js";
@@ -11,8 +12,11 @@ const LIST = "store.json";
 const SIGNATURE = `${LIST}.minisig`;
 const LAMHIX = "../lamhix";
 
+// Only the program that signs gets the key.
+const { LAMHIX_STORE_KEY, ...env } = process.env;
+
 function run(program, ...args) {
-  const { status, error } = spawnSync(program, args, { stdio: "inherit" });
+  const { status, error } = spawnSync(program, args, { stdio: "inherit", env: program === "cargo" ? process.env : env });
   if (status !== 0) stop(error ? `Could not run ${program}: ${error.message}` : "Stopped there. Nothing was sent out.");
 }
 const git = (...args) => spawnSync("git", args, { encoding: "utf8" }).stdout.trim();
