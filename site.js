@@ -99,29 +99,55 @@ ${body}
 `;
 }
 
+/** What package.json of the checkout says about the first page: which come first, in what groups. */
+const { featured = [], groups = {} } = JSON.parse(read("package.json"));
+const one = (id) => extensions.find((extension) => extension.id === id);
+const grouped = Object.entries(groups).map(([name, ids]) => [name, ids.map(one).filter(Boolean)]);
+const rest = extensions.filter(({ id }) => !Object.values(groups).flat().includes(id));
+if (rest.length) grouped.push([grouped.length ? "More" : "All", rest]);
+
+/** Who made it, with their picture when it is not from Lamhix itself. */
+const by = (extension) =>
+  extension.author === "Lamhix" || !extension.contributors?.length
+    ? maker(extension)
+    : `<span class="by"><img src="${face(extension.contributors[0])}" alt="" width="20" height="20" loading="lazy"><bdi>${esc(extension.author)}</bdi></span>`;
+
 function card(extension) {
-  const { id, name, description, keyword, also, author, examples } = extension;
-  const words = [id, name, description, keyword, author, ...also].join(" ");
-  return `<article class="card" data-words="${esc(words)}">
-  <a class="shot ${colour(extension)}" href="${id}.html" tabindex="-1" aria-hidden="true">${app(extension, examples[0])}</a>
-  <div class="about">${ico(extension)}<div><h2><a href="${id}.html">${esc(name)}</a>${maker(extension)}</h2><p>${esc(description)}</p></div><a class="btn" href="${id}.html" aria-label="Get ${esc(name)}">Get</a></div>
-</article>`;
+  const { id, name, description, keyword, also, author, contributors = [] } = extension;
+  const words = [id, name, description, keyword, author, ...contributors, ...also].join(" ");
+  return `<li class="card" data-words="${esc(words)}">${ico(extension)}<div><h3><a href="${id}.html">${esc(name)}</a></h3><p>${esc(description)}</p>${by(extension)}</div><span class="get" aria-hidden="true">Get</span></li>`;
+}
+
+/** The first of the featured has its answer beside it, the others only their icon. */
+function star(extension, at) {
+  const { id, name, description, examples } = extension;
+  const example = examples.find(({ query, rows }) => query && rows.length > 2) ?? examples[0];
+  return `<li class="star s${at}"><div class="say">${ico(extension)}<h3><a href="${id}.html">${esc(name)}</a></h3><p>${esc(description)}</p><span class="get" aria-hidden="true">Get</span></div>${at ? "" : `<div class="shot" aria-hidden="true">${app(extension, example)}</div>`}</li>`;
 }
 
 const index = page({
   title: "Extensions for Lamhix",
   description: "Small tools that answer inside Lamhix as you type. Each says which sites it goes to, and none can read your files.",
   body: `<div class="top"><div class="in">
-  <div class="words"><h1>Teach Lamhix something new.</h1><p>Small tools that answer in Lamhix as you type. Each says which sites it goes to, and none can read your files.</p></div>
-  <label class="find">${LENS}<input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Search extensions" aria-label="Search extensions"></label>
+  <div class="words"><h1>Teach Lamhix something new.</h1><p>Small tools that answer in Lamhix as you type, made by anyone who missed one. None can read your files.</p></div>
+  <label class="find">${LENS}<input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Search ${extensions.length} extensions" aria-label="Search extensions"></label>
 </div></div>
 <div class="band"><div class="in">
-  <div class="cards">
-${extensions.map(card).join("\n")}
+  ${grouped.length > 1 ? `<div class="tabs" role="group" aria-label="Show"><button type="button" aria-pressed="true" data-group="">All</button>${grouped.map(([name, all]) => `<button type="button" aria-pressed="false" data-group="${esc(name)}">${esc(name)} <small>${all.length}</small></button>`).join("")}</div>` : ""}
+  <ul class="stars">${featured.map(one).filter(Boolean).slice(0, 3).map(star).join("")}</ul>
+  <div class="groups">
+${grouped
+  .map(
+    ([name, all]) => `  <section class="group" data-group="${esc(name)}"><div class="head"><h2>${esc(name)}</h2>${all.length > 6 ? `<button type="button" class="more" data-group="${esc(name)}">See all ${all.length}</button>` : ""}</div>
+  <ul class="cards">
+${all.map(card).join("\n")}
+  </ul></section>`,
+  )
+  .join("\n")}
   </div>
-  <p class="none" role="status" hidden>No extension like that yet. <a href="add.html">Make it</a>?</p>
+  <p class="none" role="status" hidden>Nothing like that yet. <a href="add.html">Make it</a>?</p>
 </div></div>
-<section class="make"><div class="in"><div><h2>Missing something? Make it.</h2><p>An extension is one file of TypeScript that takes what you type and answers with rows. Send it, and once it has been read it is here for everyone.</p></div><a class="btn" href="add.html">Add yours</a></div></section>`,
+<section class="make"><div class="in"><div>${people.length > 3 ? `<div class="faces">${people.slice(0, 24).map((name) => `<a href="https://github.com/${name}" title="${esc(name)}"><img src="${face(name)}" alt="${esc(name)}" width="48" height="48" loading="lazy"></a>`).join("")}</div>` : ""}<h2>${people.length > 3 ? `${people.length} people made these. Be the next.` : "Missing something? Make it."}</h2><p>Write one file of TypeScript, or say what it should do and let your AI write it. Once it has been read, it is here for everyone, under your name.</p></div><a class="btn" href="add.html">Add yours</a></div></section>`,
 });
 
 function details(extension) {

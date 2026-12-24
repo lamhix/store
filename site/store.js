@@ -12,17 +12,47 @@ const fold = (text) =>
 
 const find = document.querySelector("#find");
 if (find) {
+  const FEW = 6;
+  const groups = document.querySelector(".groups");
+  const tabs = $$(".tabs button");
+  let group = "";
   const show = () => {
-    const words = fold(find.value).split(/\s+/);
+    const words = fold(find.value).split(/\s+/).filter(Boolean);
     let any = false;
-    for (const card of $$(".card")) {
-      const text = fold(card.dataset.words);
-      card.hidden = !words.every((word) => text.includes(word));
-      any ||= !card.hidden;
+    for (const section of $$(".group")) {
+      const here = !group || section.dataset.group === group;
+      let shown = 0;
+      for (const card of section.querySelectorAll(".card")) {
+        const fits = here && words.every((word) => fold(card.dataset.words).includes(word));
+        // All of them only when asked for.
+        card.hidden = !fits || (!words.length && !group && shown >= FEW);
+        if (fits) shown++;
+      }
+      section.hidden = !shown;
+      any ||= shown > 0;
     }
+    for (const more of $$(".more")) more.hidden = Boolean(group);
+    for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.group === group));
+    groups.classList.toggle("flat", words.length > 0);
+    document.querySelector(".stars").hidden = words.length > 0 || Boolean(group);
     document.querySelector(".none").hidden = any;
   };
-  find.addEventListener("input", show);
+  find.addEventListener("input", () => {
+    // A search is for all of them.
+    group = "";
+    show();
+  });
+  for (const button of [...tabs, ...$$(".more")]) {
+    button.addEventListener("click", () => {
+      group = button.dataset.group;
+      find.value = "";
+      show();
+      if (button.matches(".more")) {
+        document.querySelector(".tabs").scrollIntoView({ block: "center" });
+        tabs.find((tab) => tab.dataset.group === group)?.focus({ preventScroll: true });
+      }
+    });
+  }
   // The browser may have kept what was typed.
   show();
   addEventListener("keydown", (e) => {
