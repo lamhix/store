@@ -7,6 +7,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { build } from "esbuild";
 import { parse } from "smol-toml";
 
+/** Made by the people who make Lamhix. Only these may say so. */
+const OFFICIAL = ["crates", "notes", "weather", "wikipedia"];
+
 const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const problems = [];
 const extensions = [];
@@ -36,6 +39,13 @@ for (const id of readdirSync("extensions").sort()) {
   if (about.description?.length > 69 || about.description?.endsWith(".")) {
     problem("description must be shorter than 70 letters, without a full stop");
   }
+  // Also not as "Lаmhix", with a letter that only looks right.
+  const plain = String(about.author).normalize("NFKC").toLowerCase();
+  if (OFFICIAL.includes(id) !== (about.author === "Lamhix")) problem("only an official one is by Lamhix");
+  else if (!OFFICIAL.includes(id) && (/lamhix|official/.test(plain) || /\p{Script=Latin}.*[\p{Script=Cyrillic}\p{Script=Greek}]|[\p{Script=Cyrillic}\p{Script=Greek}].*\p{Script=Latin}/u.test(plain))) {
+    problem("author must not be mistaken for Lamhix");
+  }
+  if (about.author?.length > 30) problem("author must be shorter than 31 letters");
   if (!Number.isInteger(about.version) || about.version < 1) problem("needs version, a number from 1 up");
   if (about.main !== "main.js") problem('needs main = "main.js", also when it is written in TypeScript');
   if (about.run) problem("run is only for programs of your own");
