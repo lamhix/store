@@ -47,9 +47,6 @@ const ico = ({ id, picture, icon }, emoji) =>
     ? `<span class="ico" aria-hidden="true">${esc(emoji ?? icon)}</span>`
     : `<img class="ico" src="${id}.svg" alt="">`;
 
-const CODE =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>';
-
 /** Who wrote it, and the way to its code. */
 function credits({ id, name, contributors = [] }) {
   const wrote = contributors.map(
@@ -57,7 +54,7 @@ function credits({ id, name, contributors = [] }) {
       `<a class="person" href="https://github.com/${person}"><img src="${face(person)}" alt="" width="28" height="28">${esc(person)}</a>`,
   );
   const links = [
-    `<a href="${SOURCE}/tree/main/extensions/${id}">${CODE}Source code</a>`,
+    `<a href="${SOURCE}/tree/main/extensions/${id}">Source code</a>`,
     `<a href="${SOURCE}/commits/main/extensions/${id}">What changed</a>`,
     `<a href="${SOURCE}/issues/new?title=${encodeURIComponent(`${name}: `)}">Report a problem</a>`,
   ];
@@ -152,31 +149,39 @@ ${all.map(card).join("\n")}
 <section class="make"><div class="in"><div>${people.length > 3 ? `<div class="faces">${people.slice(0, 24).map((name) => `<a href="https://github.com/${name}" title="${esc(name)}"><img src="${face(name)}" alt="${esc(name)}" width="48" height="48" loading="lazy"></a>`).join("")}</div>` : ""}<h2>${people.length > 3 ? `${people.length} people made these. Be the next.` : "Missing something? Make it."}</h2><p>Write one file of TypeScript, or say what it should do and let your AI write it. Once it has been read, it is here for everyone, under your name.</p></div><a class="btn" href="add.html">Add yours</a></div></section>`,
 });
 
+/** What Enter does, and what is said once it has. */
+const ENTER = { copy: ["Copy", "Copied"], paste: ["Paste", "Pasted"], open: ["Open", "Opened"], run: ["Choose", "Done"] };
+
+/** The window for one example, which store.js plays as if somebody typed it. */
+function scene(extension, { query, rows }, at) {
+  const row = ({ title, subtitle, icon, enter = "copy" }, i) =>
+    `<div class="row${i ? "" : " on"}" data-enter="${ENTER[enter][0]}" data-done="${ENTER[enter][1]}">${ico(extension, icon)}<span class="t"><b dir="auto">${esc(title)}</b>${subtitle ? `<small dir="auto">${esc(subtitle)}</small>` : ""}</span></div>`;
+  return `<div class="app"${at ? " hidden" : ""}><div class="bar">${LENS}<span dir="auto">${esc(`${extension.keyword} ${query}`)}</span></div><div class="rows">${rows.map(row).join("")}</div><div class="foot"><span>${esc(extension.name)}</span><span class="keys"><b>${ENTER[rows[0]?.enter ?? "copy"][0]}</b> <kbd>Enter</kbd></span></div></div>`;
+}
+
 function details(extension) {
-  const { id, name, description, keyword, also, sites, author, version, examples } = extension;
+  const { id, name, description, keyword, also, sites, author, version, examples, category } = extension;
   const chips = examples.map(
-    ({ query }, i) =>
-      `<button type="button" class="chip" dir="auto" data-example="${i}" aria-pressed="${i === 0}">${esc(`${keyword} ${query}`.trim())}</button>`,
+    ({ query }, i) => `<button type="button" class="chip" dir="auto" aria-pressed="${i === 0}">${esc(`${keyword} ${query}`.trim())}</button>`,
   );
-  const facts = [
-    ["Type", `${code(keyword)} and a space`],
-    ["Or", also.map(code).join(" ")],
-    ["Goes online to", sites.map(esc).join("<br>") || "Nowhere. It works without a connection"],
-    ["Your files", "It can’t read them, nor start programs"],
-    ["Made by", author === "Lamhix" ? "Lamhix itself" : `<bdi>${esc(author)}</bdi>. Lamhix has read its code`],
-    ["Version", esc(version)],
-  ].filter(([, value]) => value);
+  const words = also.map(code);
+  const [group, all] = grouped.find(([, all]) => all.includes(extension));
+  const others = all.filter((other) => other !== extension).slice(0, 3);
   return page({
     title: `${name} for Lamhix`,
     description: `${description}. An extension for the Lamhix launcher.`,
     body: `<div class="one"><div class="in">
   <a class="back" href="index.html">← All extensions</a>
-  <div class="title">${ico(extension)}<div><h1>${esc(name)}${maker(extension)}</h1><p>${esc(description)}</p></div><a class="btn" id="install" href="lamhix://store/${id}">Install</a></div>
-  ${credits(extension)}
-  <p class="said" role="status"><span>Opens Lamhix, where Enter installs it.</span> <a href="${DOWNLOAD}">Get Lamhix</a></p>
-  <div class="stage ${colour(extension)}">${examples.map((example, i) => app(extension, example, ` data-example="${i}"${i ? " hidden" : ""}`)).join("")}</div>
-  ${chips.length > 1 ? `<div class="chips" role="group" aria-label="Examples">${chips.join("")}</div>` : ""}
-  <dl class="facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>
+  <div class="title">${ico(extension)}<div><h1>${esc(name)}${maker(extension)}</h1><p>${esc(description)}</p></div>
+  <div class="take"><a class="btn" id="install" href="lamhix://store/${id}">Install</a><p class="said" role="status"><span>Opens Lamhix.</span> <a href="${DOWNLOAD}">Get Lamhix</a></p></div></div>
+  <div class="stage demo ${colour(extension)}" role="group" aria-label="What it answers">${examples.map((example, i) => scene(extension, example, i)).join("")}<button type="button" class="play" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="go" d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z"/><path class="stop" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button></div>
+  <div class="chips" role="group" aria-label="Examples">${chips.join("")}</div>
+  <div class="facts">
+    <section><h2>Type</h2><p class="big">${code(keyword)} and a space</p>${words.length ? `<p>or ${words.slice(0, 6).join(" ")}</p>${words.length > 6 ? `<details><summary>${words.length - 6} more words</summary><p>${words.slice(6).join(" ")}</p></details>` : ""}` : ""}</section>
+    <section><h2>Goes online to</h2><p class="big">${sites.map(esc).join("<br>") || "Nowhere"}</p><p>${sites.length ? "And no other site." : "It works without a connection."} It can’t read your files or start programs.</p></section>
+    <section><h2>Made by</h2>${credits(extension)}<p>${author === "Lamhix" ? "The people who make Lamhix." : `<bdi>${esc(author)}</bdi>. Somebody at Lamhix has read all of its code.`} Version ${esc(version)}.</p></section>
+  </div>
+  ${others.length ? `<section class="group"><div class="head"><h2>More in ${esc(group)}</h2><a class="more" href="index.html#${esc(category || "other")}">See all ${all.length}</a></div><ul class="cards">${others.map(card).join("")}</ul></section>` : ""}
 </div></div>`,
   });
 }

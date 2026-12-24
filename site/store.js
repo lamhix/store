@@ -53,7 +53,10 @@ if (find) {
       }
     });
   }
+  // index.html#developers shows only those.
+  group = tabs.find((tab) => tab.dataset.group && tab.dataset.group.toLowerCase() === location.hash.slice(1))?.dataset.group ?? "";
   // The browser may have kept what was typed.
+  if (group) find.value = "";
   show();
   addEventListener("keydown", (e) => {
     if (e.key === "/" && document.activeElement !== find) {
@@ -63,11 +66,94 @@ if (find) {
   });
 }
 
-for (const chip of $$(".chip")) {
-  chip.addEventListener("click", () => {
-    for (const other of $$(".chip")) other.setAttribute("aria-pressed", String(other === chip));
-    for (const app of $$(".stage .app")) app.hidden = app.dataset.example !== chip.dataset.example;
-  });
+// The examples of an extension, played like a film: typed, answered, gone through and
+// Enter. Everything happens at its time on one clock, which stands still while it is
+// paused or out of sight.
+const demo = document.querySelector(".demo");
+if (demo) {
+  const apps = $$(".demo .app");
+  const chips = $$(".chip");
+  const button = document.querySelector(".play");
+  const lines = apps.map((app) => app.querySelector(".bar span"));
+  const texts = lines.map((line) => line.textContent.trim());
+  let at = 0;
+  let time = 0;
+  let steps = [];
+  let playing = false;
+  let seen = true;
+  let last;
+
+  const select = (app, n) => {
+    const rows = [...app.querySelectorAll(".row")];
+    rows.forEach((row, i) => row.classList.toggle("on", i === n));
+    app.querySelector(".keys b").textContent = rows[n]?.dataset.enter ?? "";
+  };
+  /** The window as it is when all is typed. */
+  const whole = (i) => {
+    lines[i].textContent = texts[i];
+    apps[i].classList.remove("typing", "done");
+    select(apps[i], 0);
+  };
+  const script = (i) => {
+    const app = apps[i];
+    const letters = [...texts[i]];
+    const down = Math.min(2, app.querySelectorAll(".row").length - 1);
+    const steps = letters.map((_, n) => [450 + n * 75, () => (lines[i].textContent = letters.slice(0, n + 1).join(""))]);
+    let when = 450 + letters.length * 75 + 160;
+    steps.push([when, () => app.classList.remove("typing")]);
+    when += 900;
+    for (let n = 1; n <= down; n++) steps.push([(when += 520), () => select(app, n)]);
+    steps.push([
+      (when += 1000),
+      () => {
+        app.classList.add("done");
+        app.querySelector(".keys b").textContent = app.querySelector(".row.on")?.dataset.done ?? "";
+      },
+    ]);
+    steps.push([when + 1500, () => start((i + 1) % apps.length)]);
+    return steps;
+  };
+  const start = (i) => {
+    at = i;
+    time = 0;
+    apps.forEach((app, n) => (app.hidden = n !== i));
+    chips.forEach((chip, n) => chip.setAttribute("aria-pressed", String(n === i)));
+    chips[i].style.setProperty("--gone", 0);
+    whole(i);
+    steps = playing ? script(i) : [];
+    if (!playing) return;
+    lines[i].textContent = "";
+    apps[i].classList.add("typing");
+  };
+  const tick = (now) => {
+    if (!playing) return;
+    if (seen) time += Math.min(now - last, 100);
+    last = now;
+    const end = steps.at(-1)[0];
+    chips[at].style.setProperty("--gone", Math.min(time / end, 1));
+    while (steps.length && steps[0][0] <= time) {
+      const now = steps;
+      steps.shift()[1]();
+      // The last one began the next example.
+      if (steps !== now) break;
+    }
+    requestAnimationFrame(tick);
+  };
+  const play = (on) => {
+    playing = on;
+    demo.classList.toggle("playing", on);
+    button.setAttribute("aria-label", on ? "Pause" : "Play");
+    if (!on) return;
+    last = performance.now();
+    if (!steps.length) start(at);
+    requestAnimationFrame(tick);
+  };
+
+  button.hidden = false;
+  button.addEventListener("click", () => play(!playing));
+  chips.forEach((chip, i) => chip.addEventListener("click", () => start(i)));
+  new IntersectionObserver(([entry]) => (seen = entry.isIntersecting), { threshold: 0.3 }).observe(demo);
+  play(!matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 
 // The button opens Lamhix, which asks. A page can't tell whether Lamhix is there: when it
