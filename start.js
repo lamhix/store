@@ -2,6 +2,7 @@
 // does both again whenever you save.
 //
 //   npm start my-extension
+//   npm start my-extension once    only once, and then it ends
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, watch, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -20,7 +21,9 @@ if (!existsSync(dir) || !readdirSync(dir).length) make();
 let busy = false;
 let again = false;
 let page;
-await go();
+const once = process.argv[3] === "once";
+const fine = await go();
+if (once) process.exit(fine ? 0 : 1);
 // Saving is often more than one change.
 let soon;
 watch(dir, (_, name) => {
@@ -34,19 +37,21 @@ process.on("SIGINT", () => process.exit());
 async function go() {
   if (busy) return void (again = true);
   busy = true;
+  let fine;
   do {
     again = false;
-    const fine =
+    fine =
       (await node(TSC)) &&
       (await node(tool("build.js"), "--making")) &&
       install() &&
       (await node(tool("examples.js"), id)) &&
       (await node(tool("site.js")));
-    if (fine && !page) page = spawn(process.execPath, [tool("site.js"), "--only-serve"], { stdio: ["ignore", "ignore", "inherit"] });
-    console.log(fine ? `Its page: http://localhost:4600/${id}.html\n` : "Not yet.\n");
+    if (fine && !page && !once) page = spawn(process.execPath, [tool("site.js"), "--only-serve"], { stdio: ["ignore", "ignore", "inherit"] });
+    if (!once) console.log(fine ? `Its page: http://localhost:4600/${id}.html\n` : "Not yet.\n");
   } while (again);
   busy = false;
-  console.log(`Change ${dir} and save, and it is all done again. Ctrl+C stops`);
+  if (!once) console.log(`Change ${dir} and save, and it is all done again. Ctrl+C stops`);
+  return fine;
 }
 
 function node(...args) {
