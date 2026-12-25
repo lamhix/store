@@ -1,6 +1,6 @@
 ---
 name: lamhix-extension
-description: Makes an extension for Lamhix, the launcher for Windows, macOS and Linux, tries it on this computer and offers it to the store. Use it when somebody wants an extension for Lamhix made, changed or sent in.
+description: Makes an extension for Lamhix, the launcher for Linux, macOS and Windows, tries it on this computer and offers it to the store. Use it when somebody wants an extension for Lamhix made, changed or sent in.
 ---
 
 # Make an extension for Lamhix
