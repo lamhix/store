@@ -88,7 +88,7 @@ function page({ title, description, body }) {
 </head>
 <body>
 <header><div class="in">
-  <a class="brand" href="index.html"><svg viewBox="2 13 60 38" aria-hidden="true"><circle cx="9" cy="32" r="6" fill="#7d8a50"/><circle cx="21" cy="32" r="10" fill="#4f5a2b"/><circle cx="42" cy="32" r="18" fill="#171a0f"/></svg>Lamhix <span>Store</span></a>
+  <a class="brand" href="index.html"><svg viewBox="2 13 60 38" aria-hidden="true"><circle cx="9" cy="32" r="6" fill="#7d8a50"/><circle cx="21" cy="32" r="10" fill="#4f5a2b"/><circle cx="42" cy="32" r="18" fill="#171a0f"/></svg>Lamhix <span>Extensions</span></a>
   <nav><a class="far" href="add.html">Add yours</a><a class="far" href="${SOURCE}">GitHub</a><a href="${DOWNLOAD}">Get Lamhix</a></nav>
 </div></header>
 <main>
@@ -131,7 +131,7 @@ const index = page({
   title: "Extensions for Lamhix",
   description: "Small tools that answer inside Lamhix as you type. Each says which sites it goes to, and none can read your files.",
   body: `<div class="top"><div class="in">
-  <div class="words"><h1>Teach Lamhix something new.</h1><p>Small tools that answer in Lamhix as you type, made by anyone who missed one. None can read your files.</p></div>
+  <div class="words"><h1>Teach Lamhix something new.</h1><p>Extensions are small, free additions that answer in Lamhix as you type, made by anyone who missed one. None can read your files.</p></div>
   <label class="find">${LENS}<input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Search ${extensions.length} extensions" aria-label="Search extensions"></label>
 </div></div>
 <div class="band"><div class="in">
